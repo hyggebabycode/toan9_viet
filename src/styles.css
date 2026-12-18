@@ -1312,3 +1312,684 @@ code {
     flex: 1 1 90px;
   }
 }
+
+/* =====================================================
+   NÂNG CẤP V2: CHẨN ĐOÁN KỸ NĂNG, PARABOL SVG, BỘ LỌC,
+   BÀN PHÍM TOÁN, BẪY ĐÚNG/SAI, SẮP XẾP BƯỚC, THI THỬ & FLASHCARD
+   ===================================================== */
+
+/* 1. Bảng chẩn đoán 6 kỹ năng cốt lõi */
+.diagnostics-card {
+  background: var(--bg-paper);
+  border: 2px solid var(--border-sketch);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-soft);
+}
+
+.diagnostics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.diagnostics-header h2 {
+  margin: 4px 0 6px;
+}
+
+.diagnostics-header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.diagnostics-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.skill-bars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.skill-bar-card {
+  background: #fafcf8;
+  border: 1.5px solid #d7e5d2;
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.skill-bar-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--green-light);
+}
+
+.skill-bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.skill-bar-pct {
+  color: var(--green-primary);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.skill-track {
+  height: 9px;
+  background: #e7efe4;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.skill-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5c946e, #7db98f);
+  transition: width 0.35s ease;
+}
+
+.skill-fill.low {
+  background: linear-gradient(90deg, #d67a52, #e8a47c);
+}
+
+.skill-fill.mid {
+  background: linear-gradient(90deg, #4a7c89, #6ea6b5);
+}
+
+.skill-bar-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.skill-drill-link {
+  background: none;
+  border: none;
+  color: var(--green-primary);
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 2px 4px;
+  text-decoration: underline;
+  font-family: inherit;
+}
+
+/* 2. Sandbox Presets & Đồ thị Parabol SVG */
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.preset-chip {
+  appearance: none;
+  background: #f3f8f1;
+  border: 1.5px solid #c9dec3;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.preset-chip:hover {
+  background: #e2f1dd;
+  border-color: var(--green-primary);
+}
+
+.sandbox-visual-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+  margin-top: 14px;
+}
+
+.parabola-panel {
+  background: #fcfef9;
+  border: 1.5px solid #cfe0c9;
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.parabola-title {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--green-primary);
+}
+
+.parabola-canvas {
+  width: 100%;
+  min-height: 195px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.parabola-canvas svg {
+  width: 100%;
+  height: auto;
+  max-height: 210px;
+  display: block;
+}
+
+.parabola-caption {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* 3. Thanh lọc thông minh & Chế độ tập trung trong Khu luyện tập */
+.practice-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-paper);
+  border: 1.5px solid var(--border-sketch);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.filter-select {
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background: #f8fbf6;
+  border: 1.5px solid #c9dac4;
+  border-radius: 10px;
+  padding: 7px 10px;
+  min-height: 38px;
+  cursor: pointer;
+}
+
+.toolbar-right-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.btn-sm {
+  padding: 8px 13px;
+  font-size: 0.86rem;
+  min-height: 38px;
+}
+
+.focus-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #eff7ec;
+  border: 1.5px solid #c1dbc0;
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  margin-bottom: 16px;
+}
+
+.focus-counter-text {
+  font-weight: 800;
+  color: var(--green-primary);
+}
+
+/* 4. Bàn phím ký hiệu toán học nhanh */
+.math-keypad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.math-keypad-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.math-key-btn {
+  appearance: none;
+  background: #f2f7f0;
+  border: 1.5px solid #c8dbc4;
+  border-radius: 8px;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 9px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.math-key-btn:hover {
+  background: #dcecd8;
+  border-color: var(--green-primary);
+}
+
+/* 5. Dạng bài Bẫy Đúng/Sai & Sắp xếp bước giải */
+.ex-mistake-pill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #9b3523;
+  background: #fdece8;
+  border: 1px solid #f0c0b5;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.ex-gen-pill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #325e6b;
+  background: #e5f3f7;
+  border: 1px solid #b8dce7;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.tf-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.tf-btn {
+  appearance: none;
+  background: #f9fbf8;
+  border: 2px solid #d5e2d0;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 52px;
+}
+
+.tf-btn:hover {
+  border-color: var(--green-primary);
+  background: #eff7ec;
+}
+
+.tf-btn.selected {
+  border-color: var(--green-primary);
+  background: #e2f3de;
+  color: #1f5534;
+  box-shadow: 0 0 0 2px rgba(92, 148, 110, 0.22);
+}
+
+.step-sort-list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.step-sort-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fafcf8;
+  border: 1.5px solid #d2e1ce;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.step-order-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--green-primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.86rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-sort-text {
+  flex: 1;
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.step-move-controls {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.step-move-btn {
+  appearance: none;
+  background: #eef5ec;
+  border: 1.5px solid #c5dac0;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--text-main);
+}
+
+.step-move-btn:hover:not(:disabled) {
+  background: #d7ebd2;
+  border-color: var(--green-primary);
+}
+
+.step-move-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.empty-filter-state {
+  text-align: center;
+  padding: 36px 20px;
+  background: var(--bg-paper);
+  border: 2px dashed var(--border-sketch);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+}
+
+/* 6. Phòng Thi thử tính giờ */
+.exam-setup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.exam-mode-card {
+  background: var(--bg-paper);
+  border: 2px solid var(--border-sketch);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.exam-mode-card h3 {
+  margin: 4px 0 0;
+}
+
+.exam-mode-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  flex: 1;
+}
+
+.exam-tag {
+  align-self: flex-start;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e6f4e4;
+  color: #25643c;
+}
+
+.exam-tag-hard {
+  background: #faeee0;
+  color: #8c4a19;
+}
+
+.exam-meta-list {
+  list-style: none;
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  background: #f8fbf6;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.exam-timer-box strong.timer-urgent {
+  color: #b43424;
+}
+
+.exam-progress-bar-wrap {
+  position: sticky;
+  top: 74px;
+  z-index: 20;
+  background: rgba(255, 253, 247, 0.96);
+  backdrop-filter: blur(8px);
+  border: 2px solid var(--border-sketch);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-soft);
+}
+
+.exam-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.exam-q-pill {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid #c9dac4;
+  background: #fff;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  color: var(--text-main);
+}
+
+.exam-q-pill.answered {
+  background: var(--green-primary);
+  border-color: var(--green-primary);
+  color: #fff;
+}
+
+.exam-submit-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.exam-result-card {
+  background: var(--bg-paper);
+  border: 2px solid var(--border-sketch);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-soft);
+}
+
+.exam-score-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 2px dashed var(--border-sketch);
+  margin-bottom: 20px;
+}
+
+.exam-big-score {
+  font-size: 2.6rem;
+  font-weight: 900;
+  color: var(--green-primary);
+  line-height: 1;
+}
+
+.exam-review-item {
+  border: 1.5px solid #d5e2d0;
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  background: #fcfef9;
+}
+
+.exam-review-item.is-correct {
+  border-color: var(--success-border);
+  background: #f5fbf4;
+}
+
+.exam-review-item.is-wrong {
+  border-color: #eabcb2;
+  background: #fff8f6;
+}
+
+/* 7. Flashcard Active Recall trong Góc ghi nhớ */
+.memory-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.flashcard-stage {
+  max-width: 720px;
+  margin: 0 auto 28px;
+}
+
+.flashcard-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.flashcard-card {
+  background: var(--bg-paper);
+  border: 2px solid var(--border-sketch);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px;
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.flashcard-card:hover {
+  border-color: var(--green-primary);
+}
+
+.flashcard-card.is-flipped {
+  background: #f2faf0;
+  border-color: var(--green-primary);
+}
+
+.flashcard-side-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--green-primary);
+}
+
+.flashcard-content {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--text-main);
+}
+
+.flashcard-tap-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.flashcard-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .skill-bars-grid,
+  .exam-setup-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sandbox-visual-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .tf-options-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar-right-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+}

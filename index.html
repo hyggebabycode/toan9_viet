@@ -33,8 +33,9 @@
         <button type="button" class="nav-btn active" data-view="home">🏡 Trang chủ</button>
         <button type="button" class="nav-btn" data-view="learn">📖 Bài học</button>
         <button type="button" class="nav-btn" data-view="practice">✍️ Luyện tập</button>
-        <button type="button" class="nav-btn" data-view="memory">📌 Góc ghi nhớ</button>
-        <button type="button" class="nav-btn" data-view="relax">🌼 Góc thư giãn</button>
+        <button type="button" class="nav-btn" data-view="exam">⏱️ Thi thử</button>
+        <button type="button" class="nav-btn" data-view="memory">📌 Ghi nhớ</button>
+        <button type="button" class="nav-btn" data-view="relax">🌼 Thư giãn</button>
       </nav>
 
       <div class="header-stats">
@@ -79,7 +80,7 @@
               <span>Tiến độ hành trình: <strong id="overallPercentText">0%</strong></span>
               <span class="progress-detail-text">
                 Bài học: <strong id="completedLessonsCount">0</strong>/<span id="totalLessonsCount">11</span> •
-                Bài tập đúng: <strong id="solvedExercisesCount">0</strong>/<span id="totalExercisesCount">18</span>
+                Bài tập đúng: <strong id="solvedExercisesCount">0</strong>/<span id="totalExercisesCount">45</span>
               </span>
             </div>
             <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgressBar">
@@ -107,14 +108,43 @@
         <!-- Được tạo tự động từ VIET_LEVELS & VIET_LESSONS trong app.js -->
       </div>
 
-      <!-- Bàn thử nhanh Vi-ét tương tác ngay tại trang chủ -->
+      <!-- Chẩn đoán 6 kỹ năng cốt lõi & Sổ tay lỗi sai thông minh -->
+      <div class="diagnostics-card" aria-labelledby="diagnosticsHeading">
+        <div class="diagnostics-header">
+          <div>
+            <span class="eyebrow-badge">📊 Chẩn đoán năng lực cá nhân</span>
+            <h2 id="diagnosticsHeading">Bản đồ 6 kỹ năng Vi-ét của bạn</h2>
+            <p id="diagnosticsAdvice">Hoàn thành bài tập để Mầm Nhỏ phát hiện chính xác kỹ năng bạn cần ưu tiên luyện thêm!</p>
+          </div>
+          <div class="diagnostics-actions">
+            <button type="button" class="btn btn-secondary" id="openMistakesBtn" hidden>
+              🔁 Ôn lại <span id="mistakesCountBadge">0</span> câu từng làm sai
+            </button>
+            <button type="button" class="btn btn-primary" id="startQuickExamBtn">
+              ⏱️ Thi thử 15 phút
+            </button>
+          </div>
+        </div>
+        <div class="skill-bars-grid" id="skillBarsGrid">
+          <!-- Render động từ VIET_SKILL_GROUPS -->
+        </div>
+      </div>
+
+      <!-- Bàn thử nhanh Vi-ét tương tác + Đồ thị Parabol SVG động -->
       <div class="interactive-sandbox-card" aria-labelledby="sandboxHeading">
         <div class="sandbox-header">
           <div>
             <span class="eyebrow-badge">🔍 Góc khám phá trực quan</span>
-            <h2 id="sandboxHeading">Máy tính nhỏ kiểm tra Δ, Tổng S và Tích P</h2>
-            <p>Thử nhập các hệ số <code>a, b, c</code> bất kỳ để xem phương trình có nghiệm thực không và hệ thức Vi-ét hoạt động thế nào nhé!</p>
+            <h2 id="sandboxHeading">Máy tính kiểm tra Δ, Tổng S, Tích P & Đồ thị Parabol</h2>
+            <p>Thử nhập hệ số <code>a, b, c</code> hoặc chọn nhanh ví dụ mẫu để <strong>nhìn trực tiếp đồ thị Parabol</strong> cắt trục hoành thế nào khi <code>Δ &gt; 0</code>, <code>Δ = 0</code> và <code>Δ &lt; 0</code>!</p>
           </div>
+        </div>
+
+        <div class="preset-chips" id="sandboxPresets" aria-label="Ví dụ nhanh">
+          <button type="button" class="preset-chip" data-a="1" data-b="-5" data-c="6">✨ 2 nghiệm đẹp (x²−5x+6)</button>
+          <button type="button" class="preset-chip" data-a="1" data-b="-4" data-c="4">🎯 Nghiệm kép Δ=0 (x²−4x+4)</button>
+          <button type="button" class="preset-chip" data-a="1" data-b="-2" data-c="5">🚫 Vô nghiệm Δ&lt;0 (x²−2x+5)</button>
+          <button type="button" class="preset-chip" data-a="2" data-b="-3" data-c="-5">⚖️ 2 nghiệm trái dấu (2x²−3x−5)</button>
         </div>
 
         <div class="sandbox-controls">
@@ -133,8 +163,15 @@
           <button type="button" class="btn btn-primary" id="runCalcBtn">Phân tích ngay</button>
         </div>
 
-        <div class="sandbox-result" id="calcResultBox" aria-live="polite">
-          <!-- Kết quả phân tích Δ, S, P hiển thị tại đây -->
+        <div class="sandbox-visual-layout">
+          <div class="sandbox-result" id="calcResultBox" aria-live="polite">
+            <!-- Kết quả phân tích Δ, S, P hiển thị tại đây -->
+          </div>
+          <div class="parabola-panel" aria-label="Đồ thị minh họa parabol y = ax² + bx + c">
+            <div class="parabola-title">📈 Đồ thị <code>y = ax<sup>2</sup> + bx + c</code></div>
+            <div id="parabolaCanvas" class="parabola-canvas"></div>
+            <p class="parabola-caption" id="parabolaCaption">Giao điểm với trục Ox chính là các nghiệm thực x₁, x₂!</p>
+          </div>
         </div>
       </div>
     </section>
@@ -172,18 +209,18 @@
     </section>
 
     <!-- =====================================================
-         3. KHU LUYỆN TẬP TƯƠNG TÁC
+         3. KHU LUYỆN TẬP TƯƠNG TÁC (45 BÀI + SINH ĐỀ VÔ HẠN)
          ===================================================== -->
     <section id="view-practice" class="view-section" aria-labelledby="practiceHeading" hidden>
       <div class="practice-top-banner">
         <div>
-          <span class="eyebrow-badge">✍️ Rèn luyện kỹ năng từng bước</span>
+          <span class="eyebrow-badge">✍️ 45 bài chuẩn đề + Máy sinh đề vô hạn</span>
           <h2 id="practiceHeading">Khu vườn luyện tập Vi-ét</h2>
-          <p>Mỗi câu hỏi đều có nút <strong>Xem gợi ý</strong> và <strong>lời giải giải thích từng bước</strong> sau khi kiểm tra đáp án.</p>
+          <p>Đa dạng 4 dạng bài: <strong>Trắc nghiệm</strong>, <strong>Điền đáp án</strong>, <strong>Phát hiện bẫy Đúng/Sai</strong> và <strong>Sắp xếp bước giải</strong> — kèm gợi ý 2 tầng và lưu tự động các câu làm sai.</p>
         </div>
         <div class="practice-score-box">
           <span>Đã giải đúng cấp này:</span>
-          <strong id="levelPracticeScore">0 / 6</strong>
+          <strong id="levelPracticeScore">0 / 15</strong>
         </div>
       </div>
 
@@ -191,22 +228,142 @@
         <!-- Tab Cơ bản / Trung cấp / Nâng cao -->
       </div>
 
+      <!-- Thanh lọc thông minh & Sinh bài tập vô hạn -->
+      <div class="practice-toolbar" aria-label="Bộ lọc và công cụ luyện tập">
+        <div class="filter-group">
+          <label class="filter-label" for="practiceStatusFilter">Trạng thái:</label>
+          <select id="practiceStatusFilter" class="filter-select">
+            <option value="all">Tất cả bài tập</option>
+            <option value="unsolved">Chưa làm đúng</option>
+            <option value="mistakes">🔁 Từng làm sai (Ôn lại)</option>
+            <option value="solved">✅ Đã giải đúng</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="practiceTypeFilter">Dạng bài:</label>
+          <select id="practiceTypeFilter" class="filter-select">
+            <option value="all">Mọi dạng (4 dạng)</option>
+            <option value="mcq">Trắc nghiệm</option>
+            <option value="input">Điền đáp án</option>
+            <option value="true-false">Bẫy Đúng / Sai</option>
+            <option value="step-sort">Sắp xếp bước giải</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="toggleFocusModeBtn" aria-pressed="false">
+            🎯 Chế độ từng câu: Tắt
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="generateDrillBtn">
+            🎲 Sinh thêm 3 bài mới
+          </button>
+        </div>
+      </div>
+
+      <div id="focusNavBar" class="focus-nav-bar" hidden>
+        <button type="button" class="btn btn-outline btn-sm" id="focusPrevBtn">← Câu trước</button>
+        <span id="focusCounterText" class="focus-counter-text">Câu 1 / 15</span>
+        <button type="button" class="btn btn-outline btn-sm" id="focusNextBtn">Câu tiếp theo →</button>
+      </div>
+
       <div class="exercise-list" id="exerciseListContainer">
-        <!-- Render động từ exercises.js -->
+        <!-- Render động từ exercises.js + exercises-extra.js + generator.js -->
       </div>
     </section>
 
     <!-- =====================================================
-         4. GÓC GHI NHỚ (BẢNG TÓM TẮT CÔNG THỨC)
+         3B. PHÒNG THI THỬ TÍNH GIỜ (CHẤM ĐIỂM THANG 10)
+         ===================================================== -->
+    <section id="view-exam" class="view-section" aria-labelledby="examHeading" hidden>
+      <div class="practice-top-banner exam-banner">
+        <div>
+          <span class="eyebrow-badge">⏱️ Mô phỏng phòng thi thực tế</span>
+          <h2 id="examHeading">Phòng thi thử Vi-ét tính giờ</h2>
+          <p>Rèn tốc độ, phản xạ né bẫy và tự chấm điểm thang <strong>10.0</strong>. Mọi câu làm sai sẽ tự động lưu vào <strong>Sổ tay lỗi sai</strong> để bạn ôn lại ngay!</p>
+        </div>
+        <div class="practice-score-box exam-timer-box" id="examTimerBox" hidden>
+          <span>Thời gian còn lại:</span>
+          <strong id="examTimerText">15:00</strong>
+        </div>
+      </div>
+
+      <div id="examSetupView" class="exam-setup-grid">
+        <article class="exam-mode-card">
+          <span class="exam-tag">Phổ biến nhất</span>
+          <h3>🌿 Đề tổng hợp 3 cấp độ</h3>
+          <p>10 câu chọn lọc ngẫu nhiên gồm Cơ bản, Trung cấp và Nâng cao — phù hợp kiểm tra năng lực toàn diện.</p>
+          <ul class="exam-meta-list">
+            <li>📝 10 câu hỏi đa dạng</li>
+            <li>⏱️ Thời gian: 15 phút</li>
+            <li>🎯 Thang điểm 10.0</li>
+          </ul>
+          <button type="button" class="btn btn-primary" data-exam-mode="mixed">Bắt đầu thi ngay</button>
+        </article>
+
+        <article class="exam-mode-card">
+          <span class="exam-tag">Chắc nền tảng</span>
+          <h3>🌱 Đề tăng tốc Cơ bản & Trung cấp</h3>
+          <p>8 câu tập trung vào kiểm tra Δ, tổng S, tích P, biểu thức đối xứng và xét dấu nghiệm.</p>
+          <ul class="exam-meta-list">
+            <li>📝 8 câu hỏi chọn lọc</li>
+            <li>⏱️ Thời gian: 10 phút</li>
+            <li>🎯 Thang điểm 10.0</li>
+          </ul>
+          <button type="button" class="btn btn-secondary" data-exam-mode="foundation">Bắt đầu thi ngay</button>
+        </article>
+
+        <article class="exam-mode-card">
+          <span class="exam-tag exam-tag-hard">Ôn thi vào 10</span>
+          <h3>✨ Thử thách Đề vào lớp 10</h3>
+          <p>8 câu Nâng cao chuyên sâu: tham số m, hệ thức không đối xứng hạ bậc, lập phương trình mới và cực trị.</p>
+          <ul class="exam-meta-list">
+            <li>📝 8 câu Nâng cao</li>
+            <li>⏱️ Thời gian: 15 phút</li>
+            <li>🎯 Thang điểm 10.0</li>
+          </ul>
+          <button type="button" class="btn btn-primary" data-exam-mode="advanced">Thử thách ngay</button>
+        </article>
+      </div>
+
+      <div id="examActiveView" hidden>
+        <div class="exam-progress-bar-wrap">
+          <div class="exam-pills-row" id="examQuestionPills"></div>
+          <div class="exam-submit-wrap">
+            <button type="button" class="btn btn-outline btn-sm" id="cancelExamBtn">Thoát bài thi</button>
+            <button type="button" class="btn btn-primary" id="submitExamBtn">📤 Nộp bài & Chấm điểm</button>
+          </div>
+        </div>
+        <div id="examQuestionsContainer" class="exercise-list"></div>
+      </div>
+
+      <div id="examResultView" class="exam-result-card" hidden></div>
+    </section>
+
+    <!-- =====================================================
+         4. GÓC GHI NHỚ (FLASHCARD LẬT THẺ + BẢNG CÔNG THỨC)
          ===================================================== -->
     <section id="view-memory" class="view-section" aria-labelledby="memoryHeading" hidden>
       <div class="section-heading-block">
-        <span class="eyebrow-badge">📌 Sổ tay bỏ túi</span>
+        <span class="eyebrow-badge">📌 Sổ tay bỏ túi & Active Recall</span>
         <h2 id="memoryHeading">Góc ghi nhớ nhanh hệ thức Vi-ét</h2>
-        <p>Tổng hợp toàn bộ công thức cốt lõi, hằng đẳng thức đối xứng, quy tắc xét dấu nghiệm và điều kiện bắt buộc.</p>
+        <p>Chuyển đổi giữa <strong>Thẻ lật Flashcard chủ động</strong> để tự kiểm tra trí nhớ và <strong>Bảng tóm tắt công thức</strong> đầy đủ.</p>
       </div>
 
-      <div class="memory-grid" id="memoryGridContainer">
+      <div class="memory-mode-tabs" role="tablist" aria-label="Chế độ xem Góc ghi nhớ">
+        <button type="button" class="level-tab-btn active" id="memoryTabFlashcard" data-memory-mode="flashcard">
+          🃏 Thẻ lật Flashcard (<span id="flashcardMasteredCount">0</span>/16 đã thuộc)
+        </button>
+        <button type="button" class="level-tab-btn" id="memoryTabSheet" data-memory-mode="sheet">
+          📋 Bảng tóm tắt công thức
+        </button>
+      </div>
+
+      <div id="flashcardStage" class="flashcard-stage">
+        <!-- Render động từ VIET_FLASHCARDS -->
+      </div>
+
+      <div class="memory-grid" id="memoryGridContainer" hidden>
         <!-- Render từ VIET_MEMORY_CARDS -->
       </div>
     </section>
@@ -253,6 +410,8 @@
   <!-- Nạp dữ liệu trước, mã điều khiển sau để chạy trực tiếp bằng file:// hoặc Live Server không lỗi CORS -->
   <script src="src/data/lessons.js"></script>
   <script src="src/data/exercises.js"></script>
+  <script src="src/data/exercises-extra.js"></script>
+  <script src="src/data/generator.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>
