@@ -502,6 +502,51 @@
     </div>
   </footer>
 
+  <!-- =====================================================
+       CHATBOT GIA SƯ AI TOÁN 9 (NỔI GÓC DƯỚI PHẢI)
+       ===================================================== -->
+  <button type="button" class="chat-fab" id="chatToggleBtn" aria-expanded="false" aria-controls="chatWidget" title="Hỏi Gia sư AI Toán 9">
+    <span class="chat-fab-icon" aria-hidden="true">🧑‍🏫</span>
+    <span class="chat-fab-label">Hỏi Gia sư AI</span>
+  </button>
+
+  <aside class="chat-widget" id="chatWidget" aria-label="Hộp thoại Gia sư AI Toán 9" hidden>
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <span class="chat-avatar" aria-hidden="true">🌱</span>
+        <div>
+          <strong>Gia sư AI Toán 9</strong>
+          <span class="chat-status-sub" id="chatQuotaNote">Tiết kiệm token • Còn 30 lượt hôm nay</span>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button type="button" class="chat-icon-btn" id="chatClearBtn" title="Xóa đoạn chat">🗑️</button>
+        <button type="button" class="chat-icon-btn" id="chatCloseBtn" aria-label="Đóng khung chat">✕</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+    <div class="chat-quick-prompts" id="chatQuickPrompts" aria-label="Câu hỏi gợi ý nhanh">
+      <button type="button" class="chat-chip" data-chat-prompt="Công thức Vi-ét và điều kiện áp dụng là gì?">📌 Công thức Vi-ét</button>
+      <button type="button" class="chat-chip" data-chat-prompt="Phân biệt tâm đường tròn nội tiếp I và ngoại tiếp O giúp mình">⭕ Phân biệt tâm O & I</button>
+      <button type="button" class="chat-chip" data-chat-prompt="Giải giúp mình: Cho x² - 5x + 3 = 0, tính x₁² + x₂²">✍️ Ví dụ đối xứng</button>
+    </div>
+
+    <form class="chat-input-form" id="chatForm">
+      <input
+        type="text"
+        id="chatInput"
+        class="chat-input"
+        maxlength="400"
+        autocomplete="off"
+        placeholder="Hỏi bài Vi-ét hoặc Đường tròn (tối đa 400 ký tự)..."
+        aria-label="Nhập câu hỏi cho Gia sư AI"
+      />
+      <button type="submit" class="btn btn-primary chat-send-btn" id="chatSendBtn">Gửi</button>
+    </form>
+  </aside>
+
   <!-- Nạp dữ liệu trước, mã điều khiển sau để chạy trực tiếp bằng file:// hoặc Live Server không lỗi CORS -->
   <script src="src/data/lessons.js"></script>
   <script src="src/data/exercises.js"></script>
@@ -510,5 +555,6 @@
   <script src="src/data/generator.js"></script>
   <script src="src/data/circles.js"></script>
   <script src="src/app.js"></script>
+  <script src="src/chatbot.js"></script>
 </body>
 </html>
