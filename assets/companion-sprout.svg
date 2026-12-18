@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Bạn đồng hành Mầm Đom Đóm">
+  <defs>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff9c4"/>
+      <stop offset="65%" stop-color="#ffd54f" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ffd54f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="62" r="52" fill="#eef6ea" stroke="#b7d7b4" stroke-width="3"/>
+  <!-- Đốm sáng đom đóm nhỏ bên cạnh -->
+  <circle cx="92" cy="40" r="16" fill="url(#lanternGlow)"/>
+  <circle cx="92" cy="40" r="4.5" fill="#fff6b3" stroke="#d49b27" stroke-width="1.5"/>
+
+  <!-- Thân nhân vật Mầm Lá (thiết kế gốc thủ công) -->
+  <ellipse cx="56" cy="98" rx="24" ry="6" fill="#3a5a40" opacity="0.18"/>
+  <path d="M30 74 C30 44 82 44 82 74 C82 94 71 100 56 100 C41 100 30 94 30 74 Z" fill="#f4fae9" stroke="#3f6645" stroke-width="3.2"/>
+
+  <!-- Mầm lá hai cánh -->
+  <path d="M56 51 Q57 26 78 22 Q73 44 56 51 Z" fill="#70b368" stroke="#3f6645" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M56 51 Q41 34 37 25 Q52 31 56 51 Z" fill="#97d18b" stroke="#3f6645" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Mắt & má hồng -->
+  <circle cx="46" cy="71" r="3.6" fill="#2f4538"/>
+  <circle cx="66" cy="71" r="3.6" fill="#2f4538"/>
+  <circle cx="45" cy="69.8" r="1.2" fill="#ffffff"/>
+  <circle cx="65" cy="69.8" r="1.2" fill="#ffffff"/>
+  <ellipse cx="39" cy="77" rx="4.8" ry="3.2" fill="#f39c86" opacity="0.65"/>
+  <ellipse cx="73" cy="77" rx="4.8" ry="3.2" fill="#f39c86" opacity="0.65"/>
+  <path d="M50 78 Q56 84 62 78" fill="none" stroke="#2f4538" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

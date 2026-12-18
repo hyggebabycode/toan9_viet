@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hành trình Vi-ét — Học Toán 9 nhẹ nhàng & sâu sắc</title>
+  <meta name="description" content="Website học hệ thức Vi-ét Toán lớp 9 từ Cơ bản, Trung cấp đến Nâng cao: giải thích bản chất, ví dụ từng bước và luyện tập tương tác chạy local." />
+  <link rel="icon" href="assets/companion-sprout.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <!-- Hiệu ứng đom đóm nhẹ nhàng (tự tắt khi bật Giảm chuyển động hoặc prefers-reduced-motion) -->
+  <div class="ambient-sky" aria-hidden="true">
+    <span class="firefly f1"></span>
+    <span class="firefly f2"></span>
+    <span class="firefly f3"></span>
+    <span class="firefly f4"></span>
+    <span class="firefly f5"></span>
+  </div>
+
+  <!-- Thanh điều hướng đầu trang -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#trang-chu" class="brand" id="brandLink" aria-label="Về trang chủ Hành trình Vi-ét">
+        <img src="assets/companion-sprout.svg" alt="Mầm Đom Đóm" class="brand-avatar" width="44" height="44" />
+        <div class="brand-text">
+          <span class="brand-title">Hành trình Vi-ét</span>
+          <span class="brand-subtitle">Khu vườn Toán 9</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button type="button" class="nav-btn active" data-view="home">🏡 Trang chủ</button>
+        <button type="button" class="nav-btn" data-view="learn">📖 Bài học</button>
+        <button type="button" class="nav-btn" data-view="practice">✍️ Luyện tập</button>
+        <button type="button" class="nav-btn" data-view="memory">📌 Góc ghi nhớ</button>
+        <button type="button" class="nav-btn" data-view="relax">🌼 Góc thư giãn</button>
+      </nav>
+
+      <div class="header-stats">
+        <div class="stat-pill" title="Chuỗi câu trả lời đúng liên tiếp">
+          <span aria-hidden="true">🔥</span>
+          <span>Chuỗi: <strong id="streakCount">0</strong></span>
+        </div>
+        <button type="button" class="motion-toggle-btn" id="motionToggleBtn" aria-pressed="false" title="Bật/tắt chuyển động nhẹ">
+          🍃 Chuyển động: Bật
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content" id="mainContent">
+    <!-- =====================================================
+         1. TRANG CHỦ & BẢN ĐỒ HỌC TẬP 3 CẤP ĐỘ
+         ===================================================== -->
+    <section id="view-home" class="view-section active" aria-labelledby="heroHeading">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow-badge">🌿 Chuyên đề Toán lớp 9 • Chạy 100% Offline</span>
+          <h1 id="heroHeading">Hành trình khám phá hệ thức Vi-ét</h1>
+          <p class="hero-lead">
+            Chào mừng bạn ghé thăm khu vườn nhỏ trên đồi! Cùng bạn đồng hành <strong>Mầm Đom Đóm</strong> hiểu tận gốc
+            vì sao <code>S = −b/a</code> và <code>P = c/a</code> luôn đúng, nắm vững điều kiện <code>Δ ≥ 0</code>,
+            tự tin chinh phục từ bài nhẩm nghiệm đơn giản đến bài toán tham số vào lớp 10.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="startLearningBtn">
+              🌱 Bắt đầu học ngay
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" id="quickPracticeBtn">
+              ✍️ Vào khu luyện tập
+            </button>
+          </div>
+
+          <!-- Khung tiến độ tổng quan lưu trong localStorage -->
+          <div class="progress-overview-box" aria-label="Tiến độ học tập của bạn">
+            <div class="progress-header-row">
+              <span>Tiến độ hành trình: <strong id="overallPercentText">0%</strong></span>
+              <span class="progress-detail-text">
+                Bài học: <strong id="completedLessonsCount">0</strong>/<span id="totalLessonsCount">11</span> •
+                Bài tập đúng: <strong id="solvedExercisesCount">0</strong>/<span id="totalExercisesCount">18</span>
+              </span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgressBar">
+              <div class="progress-fill" id="overallProgressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-footer-row">
+              <span id="badgeStatusText" class="badge-summary-inline">🌟 Huy hiệu: Người lữ hành mới bắt đầu</span>
+              <button type="button" class="link-reset-btn" id="resetProgressBtn">Đặt lại tiến độ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-illustration">
+          <img src="assets/garden-scene.svg" alt="Minh họa khu vườn Vi-ét với căn nhà nhỏ trên đồi xanh, bầu trời mây trắng và Mầm Đom Đóm bên bảng gỗ S = -b/a, P = c/a" />
+        </div>
+      </div>
+
+      <!-- Bản đồ 3 cấp độ bắt buộc: Cơ bản / Trung cấp / Nâng cao -->
+      <div class="section-heading-block">
+        <h2>🗺️ Bản đồ 3 khu vực học tập</h2>
+        <p>Chọn một cấp độ để mở danh sách bài học theo thứ tự hoặc nhảy tới phần luyện tập tương ứng.</p>
+      </div>
+
+      <div class="level-map-grid" id="levelMapGrid">
+        <!-- Được tạo tự động từ VIET_LEVELS & VIET_LESSONS trong app.js -->
+      </div>
+
+      <!-- Bàn thử nhanh Vi-ét tương tác ngay tại trang chủ -->
+      <div class="interactive-sandbox-card" aria-labelledby="sandboxHeading">
+        <div class="sandbox-header">
+          <div>
+            <span class="eyebrow-badge">🔍 Góc khám phá trực quan</span>
+            <h2 id="sandboxHeading">Máy tính nhỏ kiểm tra Δ, Tổng S và Tích P</h2>
+            <p>Thử nhập các hệ số <code>a, b, c</code> bất kỳ để xem phương trình có nghiệm thực không và hệ thức Vi-ét hoạt động thế nào nhé!</p>
+          </div>
+        </div>
+
+        <div class="sandbox-controls">
+          <label class="coef-field">
+            <span>Hệ số <code>a</code> (≠ 0)</span>
+            <input type="number" id="calcA" value="1" step="any" />
+          </label>
+          <label class="coef-field">
+            <span>Hệ số <code>b</code></span>
+            <input type="number" id="calcB" value="-5" step="any" />
+          </label>
+          <label class="coef-field">
+            <span>Hệ số <code>c</code></span>
+            <input type="number" id="calcC" value="6" step="any" />
+          </label>
+          <button type="button" class="btn btn-primary" id="runCalcBtn">Phân tích ngay</button>
+        </div>
+
+        <div class="sandbox-result" id="calcResultBox" aria-live="polite">
+          <!-- Kết quả phân tích Δ, S, P hiển thị tại đây -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         2. TRANG BÀI HỌC CHI TIẾT
+         ===================================================== -->
+    <section id="view-learn" class="view-section" aria-labelledby="lessonTitleHeading" hidden>
+      <div class="level-tabs" id="learnLevelTabs" aria-label="Chọn cấp độ bài học">
+        <!-- Tab Cơ bản / Trung cấp / Nâng cao -->
+      </div>
+
+      <div class="learn-layout">
+        <!-- Danh sách bài học bên trái -->
+        <aside class="lesson-sidebar" aria-label="Danh sách bài học trong cấp độ">
+          <div class="sidebar-card">
+            <div class="sidebar-level-header" id="sidebarLevelHeader"></div>
+            <ul class="lesson-nav-list" id="lessonNavList"></ul>
+          </div>
+
+          <div class="companion-tip-card">
+            <img src="assets/companion-sprout.svg" alt="Mầm Đom Đóm" width="54" height="54" />
+            <div>
+              <strong>Lời nhắc của Mầm Nhỏ</strong>
+              <p id="learnCompanionTip">Trước khi viết S = −b/a và P = c/a, nhớ kiểm tra a ≠ 0 và Δ ≥ 0 bạn nhé!</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Nội dung bài học bên phải -->
+        <article class="lesson-article-card" id="lessonArticleCard">
+          <!-- Render động từ lessons.js -->
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         3. KHU LUYỆN TẬP TƯƠNG TÁC
+         ===================================================== -->
+    <section id="view-practice" class="view-section" aria-labelledby="practiceHeading" hidden>
+      <div class="practice-top-banner">
+        <div>
+          <span class="eyebrow-badge">✍️ Rèn luyện kỹ năng từng bước</span>
+          <h2 id="practiceHeading">Khu vườn luyện tập Vi-ét</h2>
+          <p>Mỗi câu hỏi đều có nút <strong>Xem gợi ý</strong> và <strong>lời giải giải thích từng bước</strong> sau khi kiểm tra đáp án.</p>
+        </div>
+        <div class="practice-score-box">
+          <span>Đã giải đúng cấp này:</span>
+          <strong id="levelPracticeScore">0 / 6</strong>
+        </div>
+      </div>
+
+      <div class="level-tabs" id="practiceLevelTabs" aria-label="Chọn cấp độ bài tập">
+        <!-- Tab Cơ bản / Trung cấp / Nâng cao -->
+      </div>
+
+      <div class="exercise-list" id="exerciseListContainer">
+        <!-- Render động từ exercises.js -->
+      </div>
+    </section>
+
+    <!-- =====================================================
+         4. GÓC GHI NHỚ (BẢNG TÓM TẮT CÔNG THỨC)
+         ===================================================== -->
+    <section id="view-memory" class="view-section" aria-labelledby="memoryHeading" hidden>
+      <div class="section-heading-block">
+        <span class="eyebrow-badge">📌 Sổ tay bỏ túi</span>
+        <h2 id="memoryHeading">Góc ghi nhớ nhanh hệ thức Vi-ét</h2>
+        <p>Tổng hợp toàn bộ công thức cốt lõi, hằng đẳng thức đối xứng, quy tắc xét dấu nghiệm và điều kiện bắt buộc.</p>
+      </div>
+
+      <div class="memory-grid" id="memoryGridContainer">
+        <!-- Render từ VIET_MEMORY_CARDS -->
+      </div>
+    </section>
+
+    <!-- =====================================================
+         5. GÓC THƯ GIÃN & HUY HIỆU ĐỒNG HÀNH
+         ===================================================== -->
+    <section id="view-relax" class="view-section" aria-labelledby="relaxHeading" hidden>
+      <div class="relax-hero-card">
+        <img src="assets/companion-sprout.svg" alt="Bạn đồng hành Mầm Đom Đóm" class="relax-mascot" width="96" height="96" />
+        <div class="relax-message-area">
+          <span class="eyebrow-badge">🌼 Trạm dừng chân bên đồi cỏ</span>
+          <h2 id="relaxHeading">Thư giãn cùng Mầm Đom Đóm</h2>
+          <blockquote class="companion-quote" id="relaxQuoteBox"></blockquote>
+          <button type="button" class="btn btn-secondary" id="newQuoteBtn">✨ Lời nhắn mới</button>
+        </div>
+      </div>
+
+      <div class="relax-two-cols">
+        <!-- Bộ sưu tập huy hiệu -->
+        <div class="badges-panel">
+          <h3>🏅 Huy hiệu khu vườn của bạn</h3>
+          <p class="panel-sub">Hoàn thành các bài học và câu hỏi luyện tập để thắp sáng huy hiệu nhé!</p>
+          <div class="badges-grid" id="badgesGrid"></div>
+        </div>
+
+        <!-- Câu đố vui nhẹ nhàng -->
+        <div class="riddles-panel">
+          <h3>🧩 Câu đố Toán học nhẹ nhàng</h3>
+          <p class="panel-sub">Không tính điểm, chỉ để thử tài phản xạ và tránh những bẫy vui!</p>
+          <div class="riddles-list" id="riddlesList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>🌱 <strong>Hành trình Vi-ét</strong> — Dự án học Toán lớp 9 chạy local, mã nguồn mở thân thiện để chỉnh sửa trong VS Code.</p>
+      <p class="footer-note">Nhắc nhớ công thức: Khi <code>a ≠ 0</code> và <code>Δ ≥ 0</code> thì <code>S = x₁ + x₂ = −b/a</code> • <code>P = x₁x₂ = c/a</code>.</p>
+    </div>
+  </footer>
+
+  <!-- Nạp dữ liệu trước, mã điều khiển sau để chạy trực tiếp bằng file:// hoặc Live Server không lỗi CORS -->
+  <script src="src/data/lessons.js"></script>
+  <script src="src/data/exercises.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

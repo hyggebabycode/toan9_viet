@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Khu vườn Toán học với căn nhà nhỏ trên đồi, mây trắng và đom đóm ấm áp">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bfe3f7"/>
+      <stop offset="65%" stop-color="#e9f5ec"/>
+      <stop offset="100%" stop-color="#fbf7ec"/>
+    </linearGradient>
+    <linearGradient id="hillBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9dc99f"/>
+      <stop offset="100%" stop-color="#76ab7e"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#84b882"/>
+      <stop offset="100%" stop-color="#588f5c"/>
+    </linearGradient>
+    <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6ca368"/>
+      <stop offset="100%" stop-color="#447548"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4bd" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#ffe58f" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffe58f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="firefly" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff9c4"/>
+      <stop offset="55%" stop-color="#ffd54f" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#ffd54f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Bầu trời -->
+  <rect width="800" height="420" rx="28" fill="url(#skyGrad)"/>
+
+  <!-- Mặt trời dịu -->
+  <circle cx="660" cy="88" r="76" fill="url(#sunGlow)"/>
+  <circle cx="660" cy="88" r="32" fill="#fff3b0"/>
+
+  <!-- Mây bồng bềnh vẽ tay -->
+  <g fill="#ffffff" opacity="0.92">
+    <path d="M95 105c0-18 15-32 33-32 5 0 10 1 14 3 7-15 22-25 40-25 25 0 45 20 45 44 14 2 24 14 24 28 0 16-13 28-29 28H105c-18 0-32-13-32-29 0-11 9-17 22-17z"/>
+    <path d="M450 75c0-13 11-23 24-23 4 0 8 1 11 2 6-11 17-18 30-18 19 0 34 15 34 33 10 2 18 10 18 21 0 12-10 21-22 21h-88c-13 0-24-10-24-22 0-8 7-14 17-14z"/>
+  </g>
+
+  <!-- Đồi xa -->
+  <path d="M0 285 Q190 195 410 265 T800 245 L800 420 L0 420 Z" fill="url(#hillBack)"/>
+
+  <!-- Đồi giữa -->
+  <path d="M0 315 Q260 225 530 295 T800 290 L800 420 L0 420 Z" fill="url(#hillMid)"/>
+
+  <!-- Cây cổ thụ tròn trịa bên trái -->
+  <g>
+    <path d="M138 255 L132 335 L154 335 L148 255 Z" fill="#7c5841"/>
+    <circle cx="142" cy="222" r="46" fill="#4f8853"/>
+    <circle cx="112" cy="238" r="34" fill="#5e9960"/>
+    <circle cx="172" cy="236" r="36" fill="#64a165"/>
+    <circle cx="144" cy="196" r="34" fill="#74b373"/>
+  </g>
+
+  <!-- Căn nhà nhỏ ấm áp trên đồi -->
+  <g transform="translate(505, 196)">
+    <!-- Ống khói & khói nhỏ -->
+    <rect x="86" y="6" width="16" height="32" rx="3" fill="#9c5a49"/>
+    <circle cx="96" cy="-4" r="7" fill="#ffffff" opacity="0.7"/>
+    <circle cx="105" cy="-16" r="10" fill="#ffffff" opacity="0.55"/>
+    <circle cx="116" cy="-30" r="12" fill="#ffffff" opacity="0.35"/>
+
+    <!-- Thân nhà -->
+    <rect x="18" y="42" width="96" height="72" rx="8" fill="#fbf2dc" stroke="#6d5344" stroke-width="3"/>
+    <!-- Mái nhà gỗ đỏ ấm -->
+    <path d="M6 48 L66 4 L126 48 Z" fill="#c96b53" stroke="#6d5344" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Cửa chính -->
+    <path d="M54 114 L54 78 A13 13 0 0 1 80 78 L80 114 Z" fill="#8d5e42" stroke="#6d5344" stroke-width="2.5"/>
+    <circle cx="74" cy="96" r="2.5" fill="#ffd56b"/>
+    <!-- Cửa sổ sáng đèn -->
+    <rect x="28" y="64" width="18" height="18" rx="3" fill="#ffe484" stroke="#6d5344" stroke-width="2.5"/>
+    <line x1="37" y1="64" x2="37" y2="82" stroke="#6d5344" stroke-width="2"/>
+    <line x1="28" y1="73" x2="46" y2="73" stroke="#6d5344" stroke-width="2"/>
+    <rect x="88" y="64" width="18" height="18" rx="3" fill="#ffe484" stroke="#6d5344" stroke-width="2.5"/>
+    <line x1="97" y1="64" x2="97" y2="82" stroke="#6d5344" stroke-width="2"/>
+    <line x1="88" y1="73" x2="106" y2="73" stroke="#6d5344" stroke-width="2"/>
+  </g>
+
+  <!-- Đồi gần & con đường lát đá dẫn vào nhà -->
+  <path d="M0 352 Q240 298 470 342 T800 335 L800 420 L0 420 Z" fill="url(#hillFront)"/>
+  <path d="M572 310 Q540 355 470 420 L535 420 Q578 362 588 312 Z" fill="#e7d7b9" opacity="0.88"/>
+
+  <!-- Bụi hoa nhỏ & cỏ mềm -->
+  <g fill="#fff5d6">
+    <circle cx="245" cy="348" r="5"/>
+    <circle cx="262" cy="356" r="4"/>
+    <circle cx="315" cy="336" r="4.5"/>
+    <circle cx="668" cy="352" r="5"/>
+    <circle cx="690" cy="362" r="4"/>
+  </g>
+  <g fill="#ffd166">
+    <circle cx="245" cy="348" r="2"/>
+    <circle cx="315" cy="336" r="2"/>
+    <circle cx="668" cy="352" r="2"/>
+  </g>
+
+  <!-- Nhân vật đồng hành: Mầm Nhỏ Đom Đóm bên bảng gỗ S & P -->
+  <g transform="translate(310, 248)">
+    <!-- Bảng gỗ công thức -->
+    <rect x="52" y="28" width="94" height="58" rx="10" fill="#f7ebd2" stroke="#6d5344" stroke-width="3"/>
+    <line x1="99" y1="86" x2="99" y2="114" stroke="#6d5344" stroke-width="5" stroke-linecap="round"/>
+    <text x="99" y="52" text-anchor="middle" font-family="Nunito, Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#3a5a40">S = -b/a</text>
+    <text x="99" y="74" text-anchor="middle" font-family="Nunito, Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#9c4a35">P = c/a</text>
+
+    <!-- Tinh linh Mầm Lá tròn bầu dễ thương (thiết kế gốc) -->
+    <ellipse cx="26" cy="108" rx="22" ry="6" fill="#2d5232" opacity="0.25"/>
+    <path d="M6 82 C6 58 46 58 46 82 C46 100 38 108 26 108 C14 108 6 100 6 82 Z" fill="#e9f5db" stroke="#446848" stroke-width="3"/>
+    <!-- Chiếc lá non trên đỉnh đầu -->
+    <path d="M26 62 Q26 42 42 38 Q38 56 26 62 Z" fill="#76b86c" stroke="#446848" stroke-width="2.5"/>
+    <path d="M26 62 Q14 48 12 40 Q24 46 26 62 Z" fill="#95d088" stroke="#446848" stroke-width="2.5"/>
+    <!-- Khuôn mặt tươi tắn -->
+    <circle cx="19" cy="81" r="2.8" fill="#344e41"/>
+    <circle cx="33" cy="81" r="2.8" fill="#344e41"/>
+    <circle cx="14" cy="86" r="3.5" fill="#f4a28c" opacity="0.65"/>
+    <circle cx="38" cy="86" r="3.5" fill="#f4a28c" opacity="0.65"/>
+    <path d="M22 87 Q26 91 30 87" fill="none" stroke="#344e41" stroke-width="2.3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Đom đóm lung linh trong vườn -->
+  <g>
+    <circle cx="220" cy="210" r="14" fill="url(#firefly)"/>
+    <circle cx="220" cy="210" r="3" fill="#fffde7"/>
+
+    <circle cx="435" cy="182" r="16" fill="url(#firefly)"/>
+    <circle cx="435" cy="182" r="3.5" fill="#fffde7"/>
+
+    <circle cx="675" cy="235" r="13" fill="url(#firefly)"/>
+    <circle cx="675" cy="235" r="3" fill="#fffde7"/>
+
+    <circle cx="365" cy="145" r="11" fill="url(#firefly)"/>
+    <circle cx="365" cy="145" r="2.5" fill="#fffde7"/>
+  </g>
+</svg>
