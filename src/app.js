@@ -19,6 +19,11 @@
   const exercises = window.VIET_EXERCISES || [];
   const skillGroups = window.VIET_SKILL_GROUPS || [];
   const flashcards = window.VIET_FLASHCARDS || [];
+  const tutorPatterns = window.VIET_TUTOR_PATTERNS || [];
+  const bugSpotters = window.VIET_BUG_SPOTTERS || [];
+  const rubricExams = window.VIET_RUBRIC_EXAMS || [];
+  const geoLessons = window.GEO_CIRCLE_LESSONS || [];
+  const geoExercises = window.GEO_CIRCLE_EXERCISES || [];
   const memoryCards = window.VIET_MEMORY_CARDS || [];
   const relaxQuotes = window.VIET_RELAX_QUOTES || [];
   const funRiddles = window.VIET_FUN_RIDDLES || [];
@@ -43,6 +48,11 @@
     stepSortOrders: {},    // { [exerciseId]: [idx0, idx1, ...] }
     hintTier: {},          // { [exerciseId]: 0 | 1 | 2 }
     memoryMode: "flashcard",
+    tutorTab: "patterns",
+    circleTab: "lab",
+    geoSelectedMcq: {},
+    geoSelectedTf: {},
+    rubricChecks: {},
     flashcardIndex: 0,
     flashcardFlipped: false,
     exam: {
@@ -64,6 +74,8 @@
       solvedExercises: [],   // mảng exerciseId (bài tĩnh)
       mistakeExercises: [],  // mảng exerciseId từng làm sai (chưa sửa đúng)
       masteredFlashcards: [],// mảng flashcardId đã thuộc
+      solvedBugs: [],        // mảng bugId đã bắt lỗi đúng
+      solvedGeo: [],         // mảng geoId đã giải đúng
       generatedSolvedCount: 0,
       bestExamScore: 0,
       streak: 0,
@@ -82,6 +94,8 @@
         solvedExercises: Array.isArray(parsed.solvedExercises) ? parsed.solvedExercises : [],
         mistakeExercises: Array.isArray(parsed.mistakeExercises) ? parsed.mistakeExercises : [],
         masteredFlashcards: Array.isArray(parsed.masteredFlashcards) ? parsed.masteredFlashcards : [],
+        solvedBugs: Array.isArray(parsed.solvedBugs) ? parsed.solvedBugs : [],
+        solvedGeo: Array.isArray(parsed.solvedGeo) ? parsed.solvedGeo : [],
         generatedSolvedCount: Number(parsed.generatedSolvedCount) || 0,
         bestExamScore: Number(parsed.bestExamScore) || 0,
         streak: Number(parsed.streak) || 0,
@@ -141,10 +155,503 @@
     if (viewName === "learn") renderLearnView();
     if (viewName === "practice") renderPracticeView();
     if (viewName === "exam") renderExamView();
+    if (viewName === "tutor") renderTutorView();
+    if (viewName === "circles") renderCirclesView();
     if (viewName === "memory") renderMemoryView();
     if (viewName === "relax") renderRelaxView();
 
     window.scrollTo({ top: 0, behavior: state.progress.reducedMotion ? "auto" : "smooth" });
+  }
+
+  // =========================================================================
+  // 4C. GÓC GIA SƯ LUYỆN THI VÀO LỚP 10 (PHẢN XẠ + BÚT ĐỎ + TỰ CHẤM 0.25Đ)
+  // =========================================================================
+  function renderTutorView() {
+    document.querySelectorAll("[data-tutor-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-tutor-tab") === state.tutorTab);
+    });
+
+    const tabPatterns = document.getElementById("tutorTabPatterns");
+    const tabBugs = document.getElementById("tutorTabBugs");
+    const tabRubrics = document.getElementById("tutorTabRubrics");
+    const bugScoreEl = document.getElementById("bugSpotScoreText");
+
+    if (bugScoreEl) {
+      bugScoreEl.textContent = `${state.progress.solvedBugs.length} / ${bugSpotters.length}`;
+    }
+
+    if (tabPatterns) tabPatterns.hidden = state.tutorTab !== "patterns";
+    if (tabBugs) tabBugs.hidden = state.tutorTab !== "bugs";
+    if (tabRubrics) tabRubrics.hidden = state.tutorTab !== "rubrics";
+
+    if (tabPatterns && state.tutorTab === "patterns") {
+      tabPatterns.innerHTML = tutorPatterns
+        .map(
+          (p, i) => `
+          <article class="pattern-card">
+            <span class="level-tag" style="align-self:flex-start;">Mẫu phản xạ #${i + 1}</span>
+            <h3>👀 ${p.pattern}</h3>
+            <div class="pattern-trigger"><strong>⚡ Hướng xử lý chuẩn:</strong> ${p.trigger}</div>
+            <div class="pattern-trap"><strong>⚠️ Bẫy hay mất điểm:</strong> ${p.trap}</div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    if (tabBugs && state.tutorTab === "bugs") {
+      tabBugs.innerHTML = bugSpotters
+        .map((b, idx) => {
+          const isSolved = state.progress.solvedBugs.includes(b.id);
+          return `
+            <article class="exercise-card ${isSolved ? "solved" : ""}" id="bug-card-${b.id}">
+              <div class="exercise-card-header">
+                <span class="ex-badge">🖊️ Bút đỏ #${idx + 1} • ${b.title}</span>
+                ${isSolved ? `<span class="ex-solved-pill">✅ Đã bắt đúng lỗi</span>` : ""}
+              </div>
+              <div class="exercise-question">${b.problem}</div>
+              <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-muted);"><strong>Nhiệm vụ:</strong> Bấm chọn đúng <strong>dòng bị sai hoặc thiếu điều kiện</strong> trong bài làm dưới đây:</p>
+              <div class="bug-lines-list">
+                ${b.lines
+                  .map(
+                    (line, lIdx) => `
+                    <button type="button" class="bug-line-btn" data-bug-id="${b.id}" data-line-idx="${lIdx}">${line}</button>
+                  `
+                  )
+                  .join("")}
+              </div>
+              <div class="feedback-box" id="bug-fb-${b.id}" hidden></div>
+            </article>
+          `;
+        })
+        .join("");
+
+      tabBugs.querySelectorAll(".bug-line-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const bugId = btn.getAttribute("data-bug-id");
+          const lIdx = Number(btn.getAttribute("data-line-idx"));
+          const bug = bugSpotters.find((item) => item.id === bugId);
+          const fb = document.getElementById(`bug-fb-${bugId}`);
+          const card = document.getElementById(`bug-card-${bugId}`);
+          if (!bug || !fb || !card) return;
+
+          card.querySelectorAll(".bug-line-btn").forEach((bEl) => bEl.classList.remove("bug-hit", "bug-miss"));
+          fb.hidden = false;
+
+          if (lIdx === bug.wrongLineIndex) {
+            btn.classList.add("bug-hit");
+            if (!state.progress.solvedBugs.includes(bug.id)) {
+              state.progress.solvedBugs.push(bug.id);
+              saveProgress();
+            }
+            if (bugScoreEl) bugScoreEl.textContent = `${state.progress.solvedBugs.length} / ${bugSpotters.length}`;
+            card.classList.add("solved");
+            fb.className = "feedback-box correct";
+            fb.innerHTML = `<p class="feedback-title">🎯 Quá chuẩn! Bạn đã bắt đúng chỗ mất điểm!</p><p style="margin:0;"><strong>Lời bình gia sư:</strong> ${bug.tutorNote}</p>`;
+          } else {
+            btn.classList.add("bug-miss");
+            fb.className = "feedback-box incorrect";
+            fb.innerHTML = `<p class="feedback-title" style="margin:0;">🔍 Dòng này chưa phải chỗ lỗi chính đâu — hãy soi kỹ điều kiện <code>Δ</code>, dấu hoặc khai triển ở các dòng khác nhé!</p>`;
+          }
+        });
+      });
+    }
+
+    if (tabRubrics && state.tutorTab === "rubrics") {
+      tabRubrics.innerHTML = rubricExams
+        .map((rb, idx) => {
+          const checkedSet = state.rubricChecks[rb.id] || [];
+          const totalPts = (checkedSet.length * 0.25).toFixed(2);
+          return `
+            <article class="exercise-card">
+              <div class="exercise-card-header">
+                <span class="ex-badge">📝 Tự luận #${idx + 1} • ${rb.source}</span>
+              </div>
+              <div class="exercise-question">${rb.problem}</div>
+              <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-muted);">Hãy giải ra giấy nháp trước, sau đó tự tick các ý bạn đã trình bày đầy đủ để chấm điểm như giám khảo:</p>
+              <div class="rubric-checklist">
+                ${rb.rubricSteps
+                  .map(
+                    (st, sIdx) => `
+                    <label class="rubric-row">
+                      <input type="checkbox" data-rubric-id="${rb.id}" data-step-idx="${sIdx}" ${checkedSet.includes(sIdx) ? "checked" : ""} />
+                      <span class="rubric-pts-badge">${st.pts}</span>
+                      <span>${st.text}</span>
+                    </label>
+                  `
+                  )
+                  .join("")}
+              </div>
+              <div class="rubric-score-bar">
+                <span>Điểm trình bày tự chấm:</span>
+                <span id="rubric-total-${rb.id}">${totalPts} / 1.00 điểm</span>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      tabRubrics.querySelectorAll("[data-rubric-id]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const rId = chk.getAttribute("data-rubric-id");
+          const sIdx = Number(chk.getAttribute("data-step-idx"));
+          if (!state.rubricChecks[rId]) state.rubricChecks[rId] = [];
+          const arr = state.rubricChecks[rId];
+          if (chk.checked && !arr.includes(sIdx)) arr.push(sIdx);
+          if (!chk.checked) {
+            const p = arr.indexOf(sIdx);
+            if (p !== -1) arr.splice(p, 1);
+          }
+          const scoreLabel = document.getElementById(`rubric-total-${rId}`);
+          if (scoreLabel) scoreLabel.textContent = `${(arr.length * 0.25).toFixed(2)} / 1.00 điểm`;
+        });
+      });
+    }
+  }
+
+  // =========================================================================
+  // 4D. CHUYÊN ĐỀ HÌNH HỌC: ĐƯỜNG TRÒN NỘI TIẾP & ĐƯỜNG TRÒN NGOẠI TIẾP
+  // =========================================================================
+  function renderCircleLab() {
+    const aEl = document.getElementById("triA");
+    const bEl = document.getElementById("triB");
+    const cEl = document.getElementById("triC");
+    const svgBox = document.getElementById("circleLabSvgBox");
+    const metricsBox = document.getElementById("circleLabMetrics");
+    if (!aEl || !bEl || !cEl || !svgBox || !metricsBox) return;
+
+    const a = parseFloat(aEl.value);
+    const b = parseFloat(bEl.value);
+    const c = parseFloat(cEl.value);
+    const showCircum = document.getElementById("toggleCircum")?.checked !== false;
+    const showIncircle = document.getElementById("toggleIncircle")?.checked !== false;
+    const showGuides = document.getElementById("toggleGuides")?.checked !== false;
+
+    if (
+      Number.isNaN(a) ||
+      Number.isNaN(b) ||
+      Number.isNaN(c) ||
+      a <= 0 ||
+      b <= 0 ||
+      c <= 0 ||
+      a + b <= c + 1e-6 ||
+      a + c <= b + 1e-6 ||
+      b + c <= a + 1e-6
+    ) {
+      svgBox.innerHTML = `<p style="color:var(--error-text);font-weight:700;text-align:center;">⚠️ Ba số đo này chưa lập thành một tam giác!<br>Nhớ bất đẳng thức tam giác: tổng hai cạnh bất kỳ phải lớn hơn cạnh còn lại.</p>`;
+      metricsBox.innerHTML = `<p style="margin:0;color:var(--text-muted);">Hãy thử nhập lại bộ 3 cạnh hợp lệ như <strong>6, 8, 10</strong> hoặc bấm các nút mẫu ở trên.</p>`;
+      return;
+    }
+
+    // Đặt A(0, 0), B(c, 0), tính tọa độ C theo định lí côsin
+    const Ax = 0, Ay = 0;
+    const Bx = c, By = 0;
+    const cosA = (b * b + c * c - a * a) / (2 * b * c);
+    const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+    const Cx = b * cosA;
+    const Cy = b * sinA;
+
+    const p = (a + b + c) / 2;
+    const area = Math.sqrt(Math.max(0, p * (p - a) * (p - b) * (p - c)));
+    const r = area / p;
+    const R = (a * b * c) / (4 * area);
+
+    // Tâm nội tiếp I (tọa độ trọng tâm theo độ dài cạnh đối)
+    const Ix = (a * Ax + b * Bx + c * Cx) / (a + b + c);
+    const Iy = (a * Ay + b * By + c * Cy) / (a + b + c);
+
+    // Tâm ngoại tiếp O
+    const D = 2 * (Ax * (By - Cy) + Bx * (Cy - Ay) + Cx * (Ay - By));
+    const Ox = ((Ax * Ax + Ay * Ay) * (By - Cy) + (Bx * Bx + By * By) * (Cy - Ay) + (Cx * Cx + Cy * Cy) * (Ay - By)) / D;
+    const Oy = ((Ax * Ax + Ay * Ay) * (Cx - Bx) + (Bx * Bx + By * By) * (Ax - Cx) + (Cx * Cx + Cy * Cy) * (Bx - Ax)) / D;
+
+    // Xác định loại tam giác (nhọn / vuông / tù)
+    const sides = [a, b, c].sort((x, y) => x - y);
+    const diffSq = sides[0] * sides[0] + sides[1] * sides[1] - sides[2] * sides[2];
+    let triType = "Tam giác nhọn";
+    let oPosNote = "Tâm ngoại tiếp <strong>O nằm bên trong</strong> tam giác.";
+    if (Math.abs(diffSq) < 1e-5) {
+      triType = "Tam giác vuông";
+      oPosNote = "Tâm ngoại tiếp <strong>O nằm đúng tại trung điểm cạnh huyền</strong> (<code>R = c/2</code>)!";
+    } else if (diffSq < 0) {
+      triType = "Tam giác tù";
+      oPosNote = "Tâm ngoại tiếp <strong>O nằm hẳn bên ngoài</strong> tam giác (phía đối diện góc tù)!";
+    }
+    if (Math.abs(a - b) < 1e-5 && Math.abs(b - c) < 1e-5) {
+      triType = "Tam giác đều";
+      oPosNote = "Tâm ngoại tiếp <strong>O trùng khít tâm nội tiếp I</strong> và luôn có <code>R = 2r</code>!";
+    }
+
+    // Tự động co giãn khung hình SVG chuẩn tỷ lệ 1:1
+    const W = 380;
+    const H = 310;
+    const pad = 26;
+    const minX = Math.min(Ax, Bx, Cx, showCircum ? Ox - R : Ax);
+    const maxX = Math.max(Ax, Bx, Cx, showCircum ? Ox + R : Bx);
+    const minY = Math.min(Ay, By, Cy, showCircum ? Oy - R : Ay);
+    const maxY = Math.max(Ay, By, Cy, showCircum ? Oy + R : Cy);
+
+    const spanX = Math.max(1e-3, maxX - minX);
+    const spanY = Math.max(1e-3, maxY - minY);
+    const scale = Math.min((W - 2 * pad) / spanX, (H - 2 * pad) / spanY);
+    const offsetX = (W - spanX * scale) / 2 - minX * scale;
+    const offsetY = (H - spanY * scale) / 2 + maxY * scale;
+
+    const mx = (x) => (x * scale + offsetX).toFixed(1);
+    const my = (y) => (offsetY - y * scale).toFixed(1);
+
+    const M_AB = [(Ax + Bx) / 2, (Ay + By) / 2];
+    const M_BC = [(Bx + Cx) / 2, (By + Cy) / 2];
+    const M_CA = [(Cx + Ax) / 2, (Cy + Ay) / 2];
+
+    svgBox.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minh họa đường tròn nội tiếp và ngoại tiếp tam giác ABC">
+        <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#f7fbf5" />
+        ${
+          showCircum
+            ? `<circle cx="${mx(Ox)}" cy="${my(Oy)}" r="${(R * scale).toFixed(1)}" fill="rgba(59, 130, 184, 0.08)" stroke="#2e74a8" stroke-width="2" />`
+            : ""
+        }
+        ${
+          showIncircle
+            ? `<circle cx="${mx(Ix)}" cy="${my(Iy)}" r="${(r * scale).toFixed(1)}" fill="rgba(217, 107, 67, 0.12)" stroke="#d96b43" stroke-width="2" />`
+            : ""
+        }
+        ${
+          showGuides && showCircum
+            ? `
+            <line x1="${mx(Ox)}" y1="${my(Oy)}" x2="${mx(M_AB[0])}" y2="${my(M_AB[1])}" stroke="#2e74a8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" />
+            <line x1="${mx(Ox)}" y1="${my(Oy)}" x2="${mx(M_BC[0])}" y2="${my(M_BC[1])}" stroke="#2e74a8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" />
+            <line x1="${mx(Ox)}" y1="${my(Oy)}" x2="${mx(M_CA[0])}" y2="${my(M_CA[1])}" stroke="#2e74a8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" />
+          `
+            : ""
+        }
+        ${
+          showGuides && showIncircle
+            ? `
+            <line x1="${mx(Ix)}" y1="${my(Iy)}" x2="${mx(Ax)}" y2="${my(Ay)}" stroke="#d96b43" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.75" />
+            <line x1="${mx(Ix)}" y1="${my(Iy)}" x2="${mx(Bx)}" y2="${my(By)}" stroke="#d96b43" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.75" />
+            <line x1="${mx(Ix)}" y1="${my(Iy)}" x2="${mx(Cx)}" y2="${my(Cy)}" stroke="#d96b43" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.75" />
+          `
+            : ""
+        }
+        <polygon points="${mx(Ax)},${my(Ay)} ${mx(Bx)},${my(By)} ${mx(Cx)},${my(Cy)}" fill="rgba(92,148,110,0.08)" stroke="#2f5d40" stroke-width="2.4" stroke-linejoin="round" />
+        <text x="${(Number(mx(Ax)) - 12).toFixed(1)}" y="${(Number(my(Ay)) + 14).toFixed(1)}" font-size="13" font-weight="800" fill="#23422e">A</text>
+        <text x="${(Number(mx(Bx)) + 6).toFixed(1)}" y="${(Number(my(By)) + 14).toFixed(1)}" font-size="13" font-weight="800" fill="#23422e">B</text>
+        <text x="${mx(Cx)}" y="${(Number(my(Cy)) - 8).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#23422e">C</text>
+        ${
+          showCircum
+            ? `<circle cx="${mx(Ox)}" cy="${my(Oy)}" r="4.5" fill="#2e74a8" stroke="#fff" stroke-width="1.5" />
+               <text x="${(Number(mx(Ox)) + 7).toFixed(1)}" y="${(Number(my(Oy)) - 5).toFixed(1)}" font-size="12" font-weight="800" fill="#1e5a87">O</text>`
+            : ""
+        }
+        ${
+          showIncircle
+            ? `<circle cx="${mx(Ix)}" cy="${my(Iy)}" r="4.5" fill="#d96b43" stroke="#fff" stroke-width="1.5" />
+               <text x="${(Number(mx(Ix)) - 12).toFixed(1)}" y="${(Number(my(Iy)) + 4).toFixed(1)}" font-size="12" font-weight="800" fill="#a84321">I</text>`
+            : ""
+        }
+      </svg>
+    `;
+
+    metricsBox.innerHTML = `
+      <div><span class="level-tag">${triType}</span></div>
+      <div class="circle-metric-grid">
+        <div class="circle-metric-tile">
+          <span>🔵 Bán kính ngoại tiếp R</span>
+          <strong style="color:#2e74a8;">${R.toFixed(2)}</strong>
+        </div>
+        <div class="circle-metric-tile">
+          <span>🟠 Bán kính nội tiếp r</span>
+          <strong style="color:#d96b43;">${r.toFixed(2)}</strong>
+        </div>
+        <div class="circle-metric-tile">
+          <span>📐 Diện tích S (Heron)</span>
+          <strong>${area.toFixed(2)}</strong>
+        </div>
+        <div class="circle-metric-tile">
+          <span>📏 Nửa chu vi p</span>
+          <strong>${p.toFixed(2)}</strong>
+        </div>
+      </div>
+      <p style="margin:4px 0 0;">• <strong>Vị trí tâm O:</strong> ${oPosNote}</p>
+      <p style="margin:0;">• <strong>Vị trí tâm I:</strong> Tâm nội tiếp <strong>I luôn nằm bên trong</strong> tam giác và tiếp xúc cả 3 cạnh.</p>
+      <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">Kiểm chứng công thức: <code>R = abc/(4S)</code> • <code>r = S/p</code> • Bất đẳng thức Euler: <code>R ≥ 2r</code> (tỉ số hiện tại: <code>R/r = ${(R / r).toFixed(2)}</code>).</p>
+    `;
+  }
+
+  function renderCirclesView() {
+    document.querySelectorAll("[data-circle-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-circle-tab") === state.circleTab);
+    });
+
+    const labEl = document.getElementById("circleTabLab");
+    const theoryEl = document.getElementById("circleTabTheory");
+    const pracEl = document.getElementById("circleTabPractice");
+    const geoScoreEl = document.getElementById("geoScoreText");
+
+    if (geoScoreEl) geoScoreEl.textContent = `${state.progress.solvedGeo.length} / ${geoExercises.length}`;
+    if (labEl) labEl.hidden = state.circleTab !== "lab";
+    if (theoryEl) theoryEl.hidden = state.circleTab !== "theory";
+    if (pracEl) pracEl.hidden = state.circleTab !== "practice";
+
+    if (state.circleTab === "lab") {
+      renderCircleLab();
+    }
+
+    if (theoryEl && state.circleTab === "theory") {
+      theoryEl.innerHTML = geoLessons
+        .map(
+          (gl) => `
+          <article class="geo-lesson-card">
+            <span class="level-tag" style="align-self:flex-start;">${gl.tag}</span>
+            <h3>${gl.title}</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.92rem;">${gl.summary}</p>
+            <ul class="geo-points-list">
+              ${gl.points.map((pt) => `<li>${pt}</li>`).join("")}
+            </ul>
+            <div class="pattern-trigger" style="margin-top:auto;"><strong>🧑‍🏫 Mẹo gia sư:</strong> ${gl.tutorTip}</div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    if (pracEl && state.circleTab === "practice") {
+      pracEl.innerHTML = geoExercises
+        .map((gx, idx) => {
+          const isSolved = state.progress.solvedGeo.includes(gx.id);
+          let bodyHtml = "";
+          if (gx.type === "mcq") {
+            const letters = ["A", "B", "C", "D"];
+            bodyHtml = `
+              <div class="mcq-options-grid">
+                ${gx.options
+                  .map(
+                    (opt, oIdx) => `
+                    <button type="button" class="option-btn ${state.geoSelectedMcq[gx.id] === oIdx ? "selected" : ""}" data-geo-mcq="${gx.id}" data-geo-opt="${oIdx}">
+                      <strong>${letters[oIdx]}.</strong> ${opt}
+                    </button>
+                  `
+                  )
+                  .join("")}
+              </div>
+            `;
+          } else if (gx.type === "true-false") {
+            bodyHtml = `
+              <div class="tf-options-grid">
+                <button type="button" class="tf-btn ${state.geoSelectedTf[gx.id] === true ? "selected" : ""}" data-geo-tf="${gx.id}" data-geo-tf-val="true">✅ Nhận định ĐÚNG</button>
+                <button type="button" class="tf-btn ${state.geoSelectedTf[gx.id] === false ? "selected" : ""}" data-geo-tf="${gx.id}" data-geo-tf-val="false">❌ Nhận định SAI</button>
+              </div>
+            `;
+          } else {
+            bodyHtml = `
+              <div class="input-answer-row">
+                <input type="text" class="answer-input" id="geo-input-${gx.id}" placeholder="${gx.placeholder || "Nhập đáp án..."}" />
+              </div>
+            `;
+          }
+
+          return `
+            <article class="exercise-card ${isSolved ? "solved" : ""}" id="geo-card-${gx.id}">
+              <div class="exercise-card-header">
+                <span class="ex-badge">Hình học #${idx + 1} • ${gx.tag}</span>
+                ${isSolved ? `<span class="ex-solved-pill">✅ Đã giải đúng</span>` : ""}
+              </div>
+              <div class="exercise-question">${gx.question}</div>
+              ${bodyHtml}
+              <div class="exercise-actions-row">
+                <button type="button" class="btn btn-primary" data-geo-check="${gx.id}">✔️ Kiểm tra</button>
+                <button type="button" class="btn btn-warm" data-geo-hint="${gx.id}">💡 Gợi ý</button>
+              </div>
+              <div class="hint-box" id="geo-hint-${gx.id}" hidden><strong>💡 Gợi ý:</strong> ${gx.hint}</div>
+              <div class="feedback-box" id="geo-fb-${gx.id}" hidden></div>
+            </article>
+          `;
+        })
+        .join("");
+
+      pracEl.querySelectorAll("[data-geo-mcq]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-geo-mcq");
+          const optIdx = Number(btn.getAttribute("data-geo-opt"));
+          state.geoSelectedMcq[id] = optIdx;
+          const card = document.getElementById(`geo-card-${id}`);
+          if (card) card.querySelectorAll(".option-btn").forEach((b, i) => b.classList.toggle("selected", i === optIdx));
+        });
+      });
+
+      pracEl.querySelectorAll("[data-geo-tf]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-geo-tf");
+          const val = btn.getAttribute("data-geo-tf-val") === "true";
+          state.geoSelectedTf[id] = val;
+          const card = document.getElementById(`geo-card-${id}`);
+          if (card) card.querySelectorAll(".tf-btn").forEach((b) => b.classList.toggle("selected", b.getAttribute("data-geo-tf-val") === String(val)));
+        });
+      });
+
+      pracEl.querySelectorAll("[data-geo-hint]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const box = document.getElementById(`geo-hint-${btn.getAttribute("data-geo-hint")}`);
+          if (box) box.hidden = !box.hidden;
+        });
+      });
+
+      pracEl.querySelectorAll("[data-geo-check]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-geo-check");
+          const gx = geoExercises.find((item) => item.id === id);
+          const fb = document.getElementById(`geo-fb-${id}`);
+          const card = document.getElementById(`geo-card-${id}`);
+          if (!gx || !fb || !card) return;
+
+          let ok = false;
+          if (gx.type === "mcq") {
+            if (typeof state.geoSelectedMcq[id] !== "number") {
+              fb.hidden = false;
+              fb.className = "feedback-box incorrect";
+              fb.innerHTML = `<p class="feedback-title" style="margin:0;">🌼 Hãy chọn một đáp án trước nhé!</p>`;
+              return;
+            }
+            ok = state.geoSelectedMcq[id] === gx.correctIndex;
+          } else if (gx.type === "true-false") {
+            if (typeof state.geoSelectedTf[id] !== "boolean") {
+              fb.hidden = false;
+              fb.className = "feedback-box incorrect";
+              fb.innerHTML = `<p class="feedback-title" style="margin:0;">🌼 Hãy chọn Đúng hoặc Sai trước nhé!</p>`;
+              return;
+            }
+            ok = state.geoSelectedTf[id] === gx.correctBool;
+          } else {
+            const inp = document.getElementById(`geo-input-${id}`);
+            const raw = inp ? inp.value : "";
+            if (!raw.trim()) {
+              fb.hidden = false;
+              fb.className = "feedback-box incorrect";
+              fb.innerHTML = `<p class="feedback-title" style="margin:0;">🌼 Hãy nhập đáp án trước nhé!</p>`;
+              return;
+            }
+            ok = checkInputAnswer(gx, raw);
+          }
+
+          fb.hidden = false;
+          if (ok) {
+            if (!state.progress.solvedGeo.includes(id)) {
+              state.progress.solvedGeo.push(id);
+              saveProgress();
+            }
+            if (geoScoreEl) geoScoreEl.textContent = `${state.progress.solvedGeo.length} / ${geoExercises.length}`;
+            card.classList.add("solved");
+            fb.className = "feedback-box correct";
+            fb.innerHTML = `<p class="feedback-title">🎉 Chính xác!</p><p style="margin:0;">${gx.explanation}</p>`;
+          } else {
+            fb.className = "feedback-box incorrect";
+            fb.innerHTML = `<p class="feedback-title">🌱 Chưa khớp rồi — xem gợi ý nhé!</p><p style="margin:0;">${gx.hint}</p>`;
+          }
+        });
+      });
+    }
   }
 
   // =========================================================================
@@ -1295,9 +1802,26 @@
       saveProgress();
       updateHeaderAndOverallStats();
 
+      // Chẩn đoán lỗi ngược dấu kiểu gia sư (khi nhập số đối với đáp án)
+      let tutorDiagnosis = "";
+      if (ex.type === "input") {
+        const inputEl = document.getElementById(`input-${exId}`);
+        const uVal = parseMathNumber(inputEl ? inputEl.value : "");
+        if (!Number.isNaN(uVal) && Math.abs(uVal) > 1e-9) {
+          const isOpposite = (ex.acceptedAnswers || []).some((acc) => {
+            const aVal = parseMathNumber(acc);
+            return !Number.isNaN(aVal) && Math.abs(uVal + aVal) < 1e-9;
+          });
+          if (isOpposite) {
+            tutorDiagnosis = `<p style="margin:0 0 8px;padding:8px 10px;background:#fff4ec;border-left:3px solid #d46b4b;border-radius:6px;font-size:0.9rem;"><strong>🧑‍🏫 Gia sư phát hiện lỗi:</strong> Kết quả của bạn đang bị <strong>NGƯỢC DẤU</strong> so với đáp án! Hãy kiểm tra lại dấu trừ trong công thức <code>S = −b/a</code> hoặc dấu khi chuyển vế nhé!</p>`;
+          }
+        }
+      }
+
       fb.className = "feedback-box incorrect";
       fb.innerHTML = `
         <p class="feedback-title">🌱 Chưa khớp rồi — câu này đã được lưu vào Sổ tay lỗi sai để bạn ôn lại nhé!</p>
+        ${tutorDiagnosis}
         <p style="margin:0 0 8px;font-size:0.93rem;"><strong>Gợi ý kiểm tra nhanh:</strong> ${ex.hint}</p>
         <details>
           <summary style="cursor:pointer;font-weight:700;">Bấm vào đây để xem lời giải chi tiết</summary>
@@ -1620,6 +2144,497 @@
       });
     }
     window.scrollTo({ top: 0, behavior: state.progress.reducedMotion ? "auto" : "smooth" });
+  }
+
+  // =========================================================================
+  // 4C. GÓC GIA SƯ LUYỆN THI VÀO LỚP 10 (PHẢN XẠ + BÚT ĐỎ + TỰ CHẤM 0.25Đ)
+  // =========================================================================
+  function renderTutorView() {
+    document.querySelectorAll("[data-tutor-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-tutor-tab") === state.tutorTab);
+    });
+
+    const tabPatterns = document.getElementById("tutorTabPatterns");
+    const tabBugs = document.getElementById("tutorTabBugs");
+    const tabRubrics = document.getElementById("tutorTabRubrics");
+    const bugScoreEl = document.getElementById("bugSpotScoreText");
+
+    if (bugScoreEl) {
+      bugScoreEl.textContent = `${state.progress.solvedBugs.length} / ${bugSpotters.length}`;
+    }
+
+    if (tabPatterns) tabPatterns.hidden = state.tutorTab !== "patterns";
+    if (tabBugs) tabBugs.hidden = state.tutorTab !== "bugs";
+    if (tabRubrics) tabRubrics.hidden = state.tutorTab !== "rubrics";
+
+    if (tabPatterns && state.tutorTab === "patterns") {
+      tabPatterns.innerHTML = tutorPatterns
+        .map(
+          (p, i) => `
+          <article class="pattern-card">
+            <span class="level-tag" style="align-self:flex-start;">Mẫu phản xạ #${i + 1}</span>
+            <h3>👀 ${p.pattern}</h3>
+            <div class="pattern-trigger"><strong>⚡ Hướng xử lý chuẩn:</strong> ${p.trigger}</div>
+            <div class="pattern-trap"><strong>⚠️ Bẫy hay mất điểm:</strong> ${p.trap}</div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    if (tabBugs && state.tutorTab === "bugs") {
+      tabBugs.innerHTML = bugSpotters
+        .map((b, idx) => {
+          const isSolved = state.progress.solvedBugs.includes(b.id);
+          return `
+            <article class="exercise-card ${isSolved ? "solved" : ""}" id="bug-card-${b.id}">
+              <div class="exercise-card-header">
+                <span class="ex-badge">🖊️ Bút đỏ #${idx + 1} • ${b.title}</span>
+                ${isSolved ? `<span class="ex-solved-pill">✅ Đã bắt đúng lỗi</span>` : ""}
+              </div>
+              <div class="exercise-question">${b.problem}</div>
+              <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-muted);"><strong>Nhiệm vụ:</strong> Bấm chọn đúng <strong>dòng bị sai hoặc thiếu điều kiện</strong> trong bài làm dưới đây:</p>
+              <div class="bug-lines-list">
+                ${b.lines
+                  .map(
+                    (line, lIdx) => `
+                    <button type="button" class="bug-line-btn" data-bug-id="${b.id}" data-line-idx="${lIdx}">${line}</button>
+                  `
+                  )
+                  .join("")}
+              </div>
+              <div class="feedback-box" id="bug-fb-${b.id}" hidden></div>
+            </article>
+          `;
+        })
+        .join("");
+
+      tabBugs.querySelectorAll(".bug-line-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const bugId = btn.getAttribute("data-bug-id");
+          const lIdx = Number(btn.getAttribute("data-line-idx"));
+          const bug = bugSpotters.find((item) => item.id === bugId);
+          const fb = document.getElementById(`bug-fb-${bugId}`);
+          const card = document.getElementById(`bug-card-${bugId}`);
+          if (!bug || !fb || !card) return;
+
+          card.querySelectorAll(".bug-line-btn").forEach((bEl) => bEl.classList.remove("bug-hit", "bug-miss"));
+          fb.hidden = false;
+
+          if (lIdx === bug.wrongLineIndex) {
+            btn.classList.add("bug-hit");
+            if (!state.progress.solvedBugs.includes(bug.id)) {
+              state.progress.solvedBugs.push(bug.id);
+              saveProgress();
+            }
+            if (bugScoreEl) bugScoreEl.textContent = `${state.progress.solvedBugs.length} / ${bugSpotters.length}`;
+            card.classList.add("solved");
+            fb.className = "feedback-box correct";
+            fb.innerHTML = `<p class="feedback-title">🎯 Quá chuẩn! Bạn đã bắt đúng chỗ mất điểm!</p><p style="margin:0;"><strong>Lời bình gia sư:</strong> ${bug.tutorNote}</p>`;
+          } else {
+            btn.classList.add("bug-miss");
+            fb.className = "feedback-box incorrect";
+            fb.innerHTML = `<p class="feedback-title" style="margin:0;">🔍 Dòng này chưa phải chỗ lỗi chính đâu — hãy soi kỹ điều kiện <code>Δ</code>, dấu hoặc khai triển ở các dòng khác nhé!</p>`;
+          }
+        });
+      });
+    }
+
+    if (tabRubrics && state.tutorTab === "rubrics") {
+      tabRubrics.innerHTML = rubricExams
+        .map((rb, idx) => {
+          const checkedSet = state.rubricChecks[rb.id] || [];
+          const totalPts = (checkedSet.length * 0.25).toFixed(2);
+          return `
+            <article class="exercise-card">
+              <div class="exercise-card-header">
+                <span class="ex-badge">📝 Tự luận #${idx + 1} • ${rb.source}</span>
+              </div>
+              <div class="exercise-question">${rb.problem}</div>
+              <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-muted);">Hãy giải ra giấy nháp trước, sau đó tự tick các ý bạn đã trình bày đầy đủ để chấm điểm như giám khảo:</p>
+              <div class="rubric-checklist">
+                ${rb.rubricSteps
+                  .map(
+                    (st, sIdx) => `
+                    <label class="rubric-row">
+                      <input type="checkbox" data-rubric-id="${rb.id}" data-step-idx="${sIdx}" ${checkedSet.includes(sIdx) ? "checked" : ""} />
+                      <span class="rubric-pts-badge">${st.pts}</span>
+                      <span>${st.text}</span>
+                    </label>
+                  `
+                  )
+                  .join("")}
+              </div>
+              <div class="rubric-score-bar">
+                <span>Điểm trình bày tự chấm:</span>
+                <span id="rubric-total-${rb.id}">${totalPts} / 1.00 điểm</span>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      tabRubrics.querySelectorAll("[data-rubric-id]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const rId = chk.getAttribute("data-rubric-id");
+          const sIdx = Number(chk.getAttribute("data-step-idx"));
+          if (!state.rubricChecks[rId]) state.rubricChecks[rId] = [];
+          const arr = state.rubricChecks[rId];
+          if (chk.checked && !arr.includes(sIdx)) arr.push(sIdx);
+          if (!chk.checked) {
+            const p = arr.indexOf(sIdx);
+            if (p !== -1) arr.splice(p, 1);
+          }
+          const scoreLabel = document.getElementById(`rubric-total-${rId}`);
+          if (scoreLabel) scoreLabel.textContent = `${(arr.length * 0.25).toFixed(2)} / 1.00 điểm`;
+        });
+      });
+    }
+  }
+
+  // =========================================================================
+  // 4D. CHUYÊN ĐỀ HÌNH HỌC: ĐƯỜNG TRÒN NỘI TIẾP & ĐƯỜNG TRÒN NGOẠI TIẾP
+  // =========================================================================
+  function renderCircleLab() {
+    const aEl = document.getElementById("triA");
+    const bEl = document.getElementById("triB");
+    const cEl = document.getElementById("triC");
+    const svgBox = document.getElementById("circleLabSvgBox");
+    const metricsBox = document.getElementById("circleLabMetrics");
+    if (!aEl || !bEl || !cEl || !svgBox || !metricsBox) return;
+
+    const a = parseFloat(aEl.value);
+    const b = parseFloat(bEl.value);
+    const c = parseFloat(cEl.value);
+    const showCircum = document.getElementById("toggleCircum")?.checked !== false;
+    const showIncircle = document.getElementById("toggleIncircle")?.checked !== false;
+    const showGuides = document.getElementById("toggleGuides")?.checked !== false;
+
+    if (
+      Number.isNaN(a) ||
+      Number.isNaN(b) ||
+      Number.isNaN(c) ||
+      a <= 0 ||
+      b <= 0 ||
+      c <= 0 ||
+      a + b <= c + 1e-6 ||
+      a + c <= b + 1e-6 ||
+      b + c <= a + 1e-6
+    ) {
+      svgBox.innerHTML = `<p style="color:var(--error-text);font-weight:700;text-align:center;">⚠️ Ba số đo này chưa lập thành một tam giác!<br>Nhớ bất đẳng thức tam giác: tổng hai cạnh bất kỳ phải lớn hơn cạnh còn lại.</p>`;
+      metricsBox.innerHTML = `<p style="margin:0;color:var(--text-muted);">Hãy thử nhập lại bộ 3 cạnh hợp lệ như <strong>6, 8, 10</strong> hoặc bấm các nút mẫu ở trên.</p>`;
+      return;
+    }
+
+    // Đặt A(0, 0), B(c, 0), tính tọa độ C theo định lí côsin
+    const Ax = 0, Ay = 0;
+    const Bx = c, By = 0;
+    const cosA = (b * b + c * c - a * a) / (2 * b * c);
+    const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+    const Cx = b * cosA;
+    const Cy = b * sinA;
+
+    const p = (a + b + c) / 2;
+    const area = Math.sqrt(Math.max(0, p * (p - a) * (p - b) * (p - c)));
+    const r = area / p;
+    const R = (a * b * c) / (4 * area);
+
+    // Tâm nội tiếp I (tọa độ trọng tâm theo độ dài cạnh đối)
+    const Ix = (a * Ax + b * Bx + c * Cx) / (a + b + c);
+    const Iy = (a * Ay + b * By + c * Cy) / (a + b + c);
+
+    // Tâm ngoại tiếp O
+    const D = 2 * (Ax * (By - Cy) + Bx * (Cy - Ay) + Cx * (Ay - By));
+    const Ox = ((Ax * Ax + Ay * Ay) * (By - Cy) + (Bx * Bx + By * By) * (Cy - Ay) + (Cx * Cx + Cy * Cy) * (Ay - By)) / D;
+    const Oy = ((Ax * Ax + Ay * Ay) * (Cx - Bx) + (Bx * Bx + By * By) * (Ax - Cx) + (Cx * Cx + Cy * Cy) * (Bx - Ax)) / D;
+
+    // Xác định loại tam giác (nhọn / vuông / tù)
+    const sides = [a, b, c].sort((x, y) => x - y);
+    const diffSq = sides[0] * sides[0] + sides[1] * sides[1] - sides[2] * sides[2];
+    let triType = "Tam giác nhọn";
+    let oPosNote = "Tâm ngoại tiếp <strong>O nằm bên trong</strong> tam giác.";
+    if (Math.abs(diffSq) < 1e-5) {
+      triType = "Tam giác vuông";
+      oPosNote = "Tâm ngoại tiếp <strong>O nằm đúng tại trung điểm cạnh huyền</strong> (<code>R = c/2</code>)!";
+    } else if (diffSq < 0) {
+      triType = "Tam giác tù";
+      oPosNote = "Tâm ngoại tiếp <strong>O nằm hẳn bên ngoài</strong> tam giác (phía đối diện góc tù)!";
+    }
+    if (Math.abs(a - b) < 1e-5 && Math.abs(b - c) < 1e-5) {
+      triType = "Tam giác đều";
+      oPosNote = "Tâm ngoại tiếp <strong>O trùng khít tâm nội tiếp I</strong> và luôn có <code>R = 2r</code>!";
+    }
+
+    // Tự động co giãn khung hình SVG chuẩn tỷ lệ 1:1
+    const W = 380;
+    const H = 310;
+    const pad = 26;
+    const minX = Math.min(Ax, Bx, Cx, showCircum ? Ox - R : Ax);
+    const maxX = Math.max(Ax, Bx, Cx, showCircum ? Ox + R : Bx);
+    const minY = Math.min(Ay, By, Cy, showCircum ? Oy - R : Ay);
+    const maxY = Math.max(Ay, By, Cy, showCircum ? Oy + R : Cy);
+
+    const spanX = Math.max(1e-3, maxX - minX);
+    const spanY = Math.max(1e-3, maxY - minY);
+    const scale = Math.min((W - 2 * pad) / spanX, (H - 2 * pad) / spanY);
+    const offsetX = (W - spanX * scale) / 2 - minX * scale;
+    const offsetY = (H - spanY * scale) / 2 + maxY * scale;
+
+    const mx = (x) => (x * scale + offsetX).toFixed(1);
+    const my = (y) => (offsetY - y * scale).toFixed(1);
+
+    const M_AB = [(Ax + Bx) / 2, (Ay + By) / 2];
+    const M_BC = [(Bx + Cx) / 2, (By + Cy) / 2];
+    const M_CA = [(Cx + Ax) / 2, (Cy + Ay) / 2];
+
+    svgBox.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minh họa đường tròn nội tiếp và ngoại tiếp tam giác ABC">
+        <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#f7fbf5" />
+        ${
+          showCircum
+            ? `<circle cx="${mx(Ox)}" cy="${my(Oy)}" r="${(R * scale).toFixed(1)}" fill="rgba(59, 130, 184, 0.08)" stroke="#2e74a8" stroke-width="2" />`
+            : ""
+        }
+        ${
+          showIncircle
+            ? `<circle cx="${mx(Ix)}" cy="${my(Iy)}" r="${(r * scale).toFixed(1)}" fill="rgba(217, 107, 67, 0.12)" stroke="#d96b43" stroke-width="2" />`
+            : ""
+        }
+        ${
+          showGuides && showCircum
+            ? `
+            <line x1="${mx(Ox)}" y1="${my(Oy)}" x2="${mx(M_AB[0])}" y2="${my(M_AB[1])}" stroke="#2e74a8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" />
+            <line x1="${mx(Ox)}" y1="${my(Oy)}" x2="${mx(M_BC[0])}" y2="${my(M_BC[1])}" stroke="#2e74a8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" />
+            <line x1="${mx(Ox)}" y1="${my(Oy)}" x2="${mx(M_CA[0])}" y2="${my(M_CA[1])}" stroke="#2e74a8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" />
+          `
+            : ""
+        }
+        ${
+          showGuides && showIncircle
+            ? `
+            <line x1="${mx(Ix)}" y1="${my(Iy)}" x2="${mx(Ax)}" y2="${my(Ay)}" stroke="#d96b43" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.75" />
+            <line x1="${mx(Ix)}" y1="${my(Iy)}" x2="${mx(Bx)}" y2="${my(By)}" stroke="#d96b43" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.75" />
+            <line x1="${mx(Ix)}" y1="${my(Iy)}" x2="${mx(Cx)}" y2="${my(Cy)}" stroke="#d96b43" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.75" />
+          `
+            : ""
+        }
+        <polygon points="${mx(Ax)},${my(Ay)} ${mx(Bx)},${my(By)} ${mx(Cx)},${my(Cy)}" fill="rgba(92,148,110,0.08)" stroke="#2f5d40" stroke-width="2.4" stroke-linejoin="round" />
+        <text x="${(Number(mx(Ax)) - 12).toFixed(1)}" y="${(Number(my(Ay)) + 14).toFixed(1)}" font-size="13" font-weight="800" fill="#23422e">A</text>
+        <text x="${(Number(mx(Bx)) + 6).toFixed(1)}" y="${(Number(my(By)) + 14).toFixed(1)}" font-size="13" font-weight="800" fill="#23422e">B</text>
+        <text x="${mx(Cx)}" y="${(Number(my(Cy)) - 8).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#23422e">C</text>
+        ${
+          showCircum
+            ? `<circle cx="${mx(Ox)}" cy="${my(Oy)}" r="4.5" fill="#2e74a8" stroke="#fff" stroke-width="1.5" />
+               <text x="${(Number(mx(Ox)) + 7).toFixed(1)}" y="${(Number(my(Oy)) - 5).toFixed(1)}" font-size="12" font-weight="800" fill="#1e5a87">O</text>`
+            : ""
+        }
+        ${
+          showIncircle
+            ? `<circle cx="${mx(Ix)}" cy="${my(Iy)}" r="4.5" fill="#d96b43" stroke="#fff" stroke-width="1.5" />
+               <text x="${(Number(mx(Ix)) - 12).toFixed(1)}" y="${(Number(my(Iy)) + 4).toFixed(1)}" font-size="12" font-weight="800" fill="#a84321">I</text>`
+            : ""
+        }
+      </svg>
+    `;
+
+    metricsBox.innerHTML = `
+      <div><span class="level-tag">${triType}</span></div>
+      <div class="circle-metric-grid">
+        <div class="circle-metric-tile">
+          <span>🔵 Bán kính ngoại tiếp R</span>
+          <strong style="color:#2e74a8;">${R.toFixed(2)}</strong>
+        </div>
+        <div class="circle-metric-tile">
+          <span>🟠 Bán kính nội tiếp r</span>
+          <strong style="color:#d96b43;">${r.toFixed(2)}</strong>
+        </div>
+        <div class="circle-metric-tile">
+          <span>📐 Diện tích S (Heron)</span>
+          <strong>${area.toFixed(2)}</strong>
+        </div>
+        <div class="circle-metric-tile">
+          <span>📏 Nửa chu vi p</span>
+          <strong>${p.toFixed(2)}</strong>
+        </div>
+      </div>
+      <p style="margin:4px 0 0;">• <strong>Vị trí tâm O:</strong> ${oPosNote}</p>
+      <p style="margin:0;">• <strong>Vị trí tâm I:</strong> Tâm nội tiếp <strong>I luôn nằm bên trong</strong> tam giác và tiếp xúc cả 3 cạnh.</p>
+      <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">Kiểm chứng công thức: <code>R = abc/(4S)</code> • <code>r = S/p</code> • Bất đẳng thức Euler: <code>R ≥ 2r</code> (tỉ số hiện tại: <code>R/r = ${(R / r).toFixed(2)}</code>).</p>
+    `;
+  }
+
+  function renderCirclesView() {
+    document.querySelectorAll("[data-circle-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-circle-tab") === state.circleTab);
+    });
+
+    const labEl = document.getElementById("circleTabLab");
+    const theoryEl = document.getElementById("circleTabTheory");
+    const pracEl = document.getElementById("circleTabPractice");
+    const geoScoreEl = document.getElementById("geoScoreText");
+
+    if (geoScoreEl) geoScoreEl.textContent = `${state.progress.solvedGeo.length} / ${geoExercises.length}`;
+    if (labEl) labEl.hidden = state.circleTab !== "lab";
+    if (theoryEl) theoryEl.hidden = state.circleTab !== "theory";
+    if (pracEl) pracEl.hidden = state.circleTab !== "practice";
+
+    if (state.circleTab === "lab") {
+      renderCircleLab();
+    }
+
+    if (theoryEl && state.circleTab === "theory") {
+      theoryEl.innerHTML = geoLessons
+        .map(
+          (gl) => `
+          <article class="geo-lesson-card">
+            <span class="level-tag" style="align-self:flex-start;">${gl.tag}</span>
+            <h3>${gl.title}</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.92rem;">${gl.summary}</p>
+            <ul class="geo-points-list">
+              ${gl.points.map((pt) => `<li>${pt}</li>`).join("")}
+            </ul>
+            <div class="pattern-trigger" style="margin-top:auto;"><strong>🧑‍🏫 Mẹo gia sư:</strong> ${gl.tutorTip}</div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    if (pracEl && state.circleTab === "practice") {
+      pracEl.innerHTML = geoExercises
+        .map((gx, idx) => {
+          const isSolved = state.progress.solvedGeo.includes(gx.id);
+          let bodyHtml = "";
+          if (gx.type === "mcq") {
+            const letters = ["A", "B", "C", "D"];
+            bodyHtml = `
+              <div class="mcq-options-grid">
+                ${gx.options
+                  .map(
+                    (opt, oIdx) => `
+                    <button type="button" class="option-btn ${state.geoSelectedMcq[gx.id] === oIdx ? "selected" : ""}" data-geo-mcq="${gx.id}" data-geo-opt="${oIdx}">
+                      <strong>${letters[oIdx]}.</strong> ${opt}
+                    </button>
+                  `
+                  )
+                  .join("")}
+              </div>
+            `;
+          } else if (gx.type === "true-false") {
+            bodyHtml = `
+              <div class="tf-options-grid">
+                <button type="button" class="tf-btn ${state.geoSelectedTf[gx.id] === true ? "selected" : ""}" data-geo-tf="${gx.id}" data-geo-tf-val="true">✅ Nhận định ĐÚNG</button>
+                <button type="button" class="tf-btn ${state.geoSelectedTf[gx.id] === false ? "selected" : ""}" data-geo-tf="${gx.id}" data-geo-tf-val="false">❌ Nhận định SAI</button>
+              </div>
+            `;
+          } else {
+            bodyHtml = `
+              <div class="input-answer-row">
+                <input type="text" class="answer-input" id="geo-input-${gx.id}" placeholder="${gx.placeholder || "Nhập đáp án..."}" />
+              </div>
+            `;
+          }
+
+          return `
+            <article class="exercise-card ${isSolved ? "solved" : ""}" id="geo-card-${gx.id}">
+              <div class="exercise-card-header">
+                <span class="ex-badge">Hình học #${idx + 1} • ${gx.tag}</span>
+                ${isSolved ? `<span class="ex-solved-pill">✅ Đã giải đúng</span>` : ""}
+              </div>
+              <div class="exercise-question">${gx.question}</div>
+              ${bodyHtml}
+              <div class="exercise-actions-row">
+                <button type="button" class="btn btn-primary" data-geo-check="${gx.id}">✔️ Kiểm tra</button>
+                <button type="button" class="btn btn-warm" data-geo-hint="${gx.id}">💡 Gợi ý</button>
+              </div>
+              <div class="hint-box" id="geo-hint-${gx.id}" hidden><strong>💡 Gợi ý:</strong> ${gx.hint}</div>
+              <div class="feedback-box" id="geo-fb-${gx.id}" hidden></div>
+            </article>
+          `;
+        })
+        .join("");
+
+      pracEl.querySelectorAll("[data-geo-mcq]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-geo-mcq");
+          const optIdx = Number(btn.getAttribute("data-geo-opt"));
+          state.geoSelectedMcq[id] = optIdx;
+          const card = document.getElementById(`geo-card-${id}`);
+          if (card) card.querySelectorAll(".option-btn").forEach((b, i) => b.classList.toggle("selected", i === optIdx));
+        });
+      });
+
+      pracEl.querySelectorAll("[data-geo-tf]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-geo-tf");
+          const val = btn.getAttribute("data-geo-tf-val") === "true";
+          state.geoSelectedTf[id] = val;
+          const card = document.getElementById(`geo-card-${id}`);
+          if (card) card.querySelectorAll(".tf-btn").forEach((b) => b.classList.toggle("selected", b.getAttribute("data-geo-tf-val") === String(val)));
+        });
+      });
+
+      pracEl.querySelectorAll("[data-geo-hint]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const box = document.getElementById(`geo-hint-${btn.getAttribute("data-geo-hint")}`);
+          if (box) box.hidden = !box.hidden;
+        });
+      });
+
+      pracEl.querySelectorAll("[data-geo-check]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-geo-check");
+          const gx = geoExercises.find((item) => item.id === id);
+          const fb = document.getElementById(`geo-fb-${id}`);
+          const card = document.getElementById(`geo-card-${id}`);
+          if (!gx || !fb || !card) return;
+
+          let ok = false;
+          if (gx.type === "mcq") {
+            if (typeof state.geoSelectedMcq[id] !== "number") {
+              fb.hidden = false;
+              fb.className = "feedback-box incorrect";
+              fb.innerHTML = `<p class="feedback-title" style="margin:0;">🌼 Hãy chọn một đáp án trước nhé!</p>`;
+              return;
+            }
+            ok = state.geoSelectedMcq[id] === gx.correctIndex;
+          } else if (gx.type === "true-false") {
+            if (typeof state.geoSelectedTf[id] !== "boolean") {
+              fb.hidden = false;
+              fb.className = "feedback-box incorrect";
+              fb.innerHTML = `<p class="feedback-title" style="margin:0;">🌼 Hãy chọn Đúng hoặc Sai trước nhé!</p>`;
+              return;
+            }
+            ok = state.geoSelectedTf[id] === gx.correctBool;
+          } else {
+            const inp = document.getElementById(`geo-input-${id}`);
+            const raw = inp ? inp.value : "";
+            if (!raw.trim()) {
+              fb.hidden = false;
+              fb.className = "feedback-box incorrect";
+              fb.innerHTML = `<p class="feedback-title" style="margin:0;">🌼 Hãy nhập đáp án trước nhé!</p>`;
+              return;
+            }
+            ok = checkInputAnswer(gx, raw);
+          }
+
+          fb.hidden = false;
+          if (ok) {
+            if (!state.progress.solvedGeo.includes(id)) {
+              state.progress.solvedGeo.push(id);
+              saveProgress();
+            }
+            if (geoScoreEl) geoScoreEl.textContent = `${state.progress.solvedGeo.length} / ${geoExercises.length}`;
+            card.classList.add("solved");
+            fb.className = "feedback-box correct";
+            fb.innerHTML = `<p class="feedback-title">🎉 Chính xác!</p><p style="margin:0;">${gx.explanation}</p>`;
+          } else {
+            fb.className = "feedback-box incorrect";
+            fb.innerHTML = `<p class="feedback-title">🌱 Chưa khớp rồi — xem gợi ý nhé!</p><p style="margin:0;">${gx.hint}</p>`;
+          }
+        });
+      });
+    }
   }
 
   // =========================================================================
@@ -2071,6 +3086,43 @@
         state.memoryMode = btn.getAttribute("data-memory-mode");
         renderMemoryView();
       });
+    });
+
+    // Sự kiện Góc Gia Sư
+    document.querySelectorAll("[data-tutor-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.tutorTab = btn.getAttribute("data-tutor-tab");
+        renderTutorView();
+      });
+    });
+
+    // Sự kiện Chuyên đề Đường tròn Nội tiếp & Ngoại tiếp
+    document.querySelectorAll("[data-circle-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.circleTab = btn.getAttribute("data-circle-tab");
+        renderCirclesView();
+      });
+    });
+
+    document.querySelectorAll(".circle-preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const aEl = document.getElementById("triA");
+        const bEl = document.getElementById("triB");
+        const cEl = document.getElementById("triC");
+        if (aEl) aEl.value = btn.getAttribute("data-sa");
+        if (bEl) bEl.value = btn.getAttribute("data-sb");
+        if (cEl) cEl.value = btn.getAttribute("data-sc");
+        renderCircleLab();
+      });
+    });
+
+    const runCircleLabBtn = document.getElementById("runCircleLabBtn");
+    if (runCircleLabBtn) {
+      runCircleLabBtn.addEventListener("click", renderCircleLab);
+    }
+    ["triA", "triB", "triC", "toggleCircum", "toggleIncircle", "toggleGuides"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", renderCircleLab);
     });
 
     // Render mặc định lần đầu

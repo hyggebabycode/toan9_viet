@@ -34,6 +34,8 @@
         <button type="button" class="nav-btn" data-view="learn">📖 Bài học</button>
         <button type="button" class="nav-btn" data-view="practice">✍️ Luyện tập</button>
         <button type="button" class="nav-btn" data-view="exam">⏱️ Thi thử</button>
+        <button type="button" class="nav-btn" data-view="tutor">🧑‍🏫 Gia sư</button>
+        <button type="button" class="nav-btn" data-view="circles">⭕ Đường tròn</button>
         <button type="button" class="nav-btn" data-view="memory">📌 Ghi nhớ</button>
         <button type="button" class="nav-btn" data-view="relax">🌼 Thư giãn</button>
       </nav>
@@ -80,7 +82,7 @@
               <span>Tiến độ hành trình: <strong id="overallPercentText">0%</strong></span>
               <span class="progress-detail-text">
                 Bài học: <strong id="completedLessonsCount">0</strong>/<span id="totalLessonsCount">11</span> •
-                Bài tập đúng: <strong id="solvedExercisesCount">0</strong>/<span id="totalExercisesCount">45</span>
+                Bài tập đúng: <strong id="solvedExercisesCount">0</strong>/<span id="totalExercisesCount">55</span>
               </span>
             </div>
             <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgressBar">
@@ -214,7 +216,7 @@
     <section id="view-practice" class="view-section" aria-labelledby="practiceHeading" hidden>
       <div class="practice-top-banner">
         <div>
-          <span class="eyebrow-badge">✍️ 45 bài chuẩn đề + Máy sinh đề vô hạn</span>
+          <span class="eyebrow-badge">✍️ 55 bài chuẩn đề vào 10 + Máy sinh đề vô hạn</span>
           <h2 id="practiceHeading">Khu vườn luyện tập Vi-ét</h2>
           <p>Đa dạng 4 dạng bài: <strong>Trắc nghiệm</strong>, <strong>Điền đáp án</strong>, <strong>Phát hiện bẫy Đúng/Sai</strong> và <strong>Sắp xếp bước giải</strong> — kèm gợi ý 2 tầng và lưu tự động các câu làm sai.</p>
         </div>
@@ -341,6 +343,99 @@
     </section>
 
     <!-- =====================================================
+         3C. GÓC GIA SƯ LUYỆN THI VÀO LỚP 10 (KINH NGHIỆM THỰC CHIẾN)
+         ===================================================== -->
+    <section id="view-tutor" class="view-section" aria-labelledby="tutorHeading" hidden>
+      <div class="practice-top-banner">
+        <div>
+          <span class="eyebrow-badge">🧑‍🏫 Bí kíp gia sư luyện thi vào lớp 10</span>
+          <h2 id="tutorHeading">Góc Gia Sư — Chống mất điểm oan phòng thi</h2>
+          <p>Ba kỹ năng quyết định điểm 9–10 thực chiến: <strong>nhận dạng nhanh đề bài</strong>, <strong>bút đỏ bắt lỗi sai tinh vi</strong> và <strong>tự chấm trình bày tự luận theo từng mốc 0.25 điểm</strong>.</p>
+        </div>
+        <div class="practice-score-box">
+          <span>Bắt lỗi chuẩn:</span>
+          <strong id="bugSpotScoreText">0 / 6</strong>
+        </div>
+      </div>
+
+      <div class="memory-mode-tabs" role="tablist" aria-label="Công cụ trong Góc Gia Sư">
+        <button type="button" class="level-tab-btn active" data-tutor-tab="patterns">⚡ Phản xạ nhanh (8 mẫu)</button>
+        <button type="button" class="level-tab-btn" data-tutor-tab="bugs">🖊️ Bút đỏ bắt lỗi (6 bài)</button>
+        <button type="button" class="level-tab-btn" data-tutor-tab="rubrics">📝 Tự chấm 0.25đ (4 đề vào 10)</button>
+      </div>
+
+      <div id="tutorTabPatterns" class="tutor-patterns-grid"></div>
+      <div id="tutorTabBugs" class="exercise-list" hidden></div>
+      <div id="tutorTabRubrics" class="exercise-list" hidden></div>
+    </section>
+
+    <!-- =====================================================
+         3D. CHUYÊN ĐỀ HÌNH HỌC: ĐƯỜNG TRÒN NỘI TIẾP & NGOẠI TIẾP
+         ===================================================== -->
+    <section id="view-circles" class="view-section" aria-labelledby="circlesHeading" hidden>
+      <div class="practice-top-banner">
+        <div>
+          <span class="eyebrow-badge">⭕ Chuyên đề Hình học Toán 9</span>
+          <h2 id="circlesHeading">Đường tròn Nội tiếp & Đường tròn Ngoại tiếp</h2>
+          <p>Hiểu tận gốc sự khác biệt giữa <strong>tâm ngoại tiếp O (trung trực)</strong> và <strong>tâm nội tiếp I (phân giác)</strong>, tứ giác nội tiếp và thực hành ngay trên <strong>Phòng thí nghiệm SVG động</strong>.</p>
+        </div>
+        <div class="practice-score-box">
+          <span>Bài tập Hình học:</span>
+          <strong id="geoScoreText">0 / 12</strong>
+        </div>
+      </div>
+
+      <div class="memory-mode-tabs" role="tablist" aria-label="Chế độ học chuyên đề Đường tròn">
+        <button type="button" class="level-tab-btn active" data-circle-tab="lab">🔬 Phòng thí nghiệm SVG</button>
+        <button type="button" class="level-tab-btn" data-circle-tab="theory">📖 Lý thuyết trọng tâm (4 bài)</button>
+        <button type="button" class="level-tab-btn" data-circle-tab="practice">✍️ Luyện tập (12 câu)</button>
+      </div>
+
+      <!-- Tab 1: Phòng thí nghiệm SVG động Đường tròn nội/ngoại tiếp -->
+      <div id="circleTabLab" class="interactive-sandbox-card">
+        <div class="preset-chips" aria-label="Chọn mẫu tam giác nhanh">
+          <button type="button" class="preset-chip circle-preset-btn" data-sa="6" data-sb="7" data-sc="8">🔺 Tam giác nhọn (6, 7, 8)</button>
+          <button type="button" class="preset-chip circle-preset-btn" data-sa="6" data-sb="8" data-sc="10">📐 Tam giác vuông (6, 8, 10)</button>
+          <button type="button" class="preset-chip circle-preset-btn" data-sa="4" data-sb="5" data-sc="8">🌙 Tam giác tù (4, 5, 8)</button>
+          <button type="button" class="preset-chip circle-preset-btn" data-sa="6" data-sb="6" data-sc="6">✨ Tam giác đều (6, 6, 6)</button>
+        </div>
+
+        <div class="sandbox-controls">
+          <label class="coef-field">
+            <span>Cạnh <code>a = BC</code></span>
+            <input type="number" id="triA" value="6" min="1" max="30" step="0.5" />
+          </label>
+          <label class="coef-field">
+            <span>Cạnh <code>b = AC</code></span>
+            <input type="number" id="triB" value="8" min="1" max="30" step="0.5" />
+          </label>
+          <label class="coef-field">
+            <span>Cạnh <code>c = AB</code></span>
+            <input type="number" id="triC" value="10" min="1" max="30" step="0.5" />
+          </label>
+          <button type="button" class="btn btn-primary" id="runCircleLabBtn">Vẽ hình & Tính R, r</button>
+        </div>
+
+        <div class="circle-toggles-row">
+          <label class="circle-toggle-chip"><input type="checkbox" id="toggleCircum" checked /> 🔵 Đường tròn ngoại tiếp (O; R)</label>
+          <label class="circle-toggle-chip"><input type="checkbox" id="toggleIncircle" checked /> 🟠 Đường tròn nội tiếp (I; r)</label>
+          <label class="circle-toggle-chip"><input type="checkbox" id="toggleGuides" checked /> 📏 Đường trung trực & phân giác</label>
+        </div>
+
+        <div class="circle-lab-layout">
+          <div class="circle-svg-wrap" id="circleLabSvgBox"></div>
+          <div class="circle-metrics-box" id="circleLabMetrics" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Lý thuyết trọng tâm -->
+      <div id="circleTabTheory" class="geo-lessons-grid" hidden></div>
+
+      <!-- Tab 3: Luyện tập Đường tròn -->
+      <div id="circleTabPractice" class="exercise-list" hidden></div>
+    </section>
+
+    <!-- =====================================================
          4. GÓC GHI NHỚ (FLASHCARD LẬT THẺ + BẢNG CÔNG THỨC)
          ===================================================== -->
     <section id="view-memory" class="view-section" aria-labelledby="memoryHeading" hidden>
@@ -411,7 +506,9 @@
   <script src="src/data/lessons.js"></script>
   <script src="src/data/exercises.js"></script>
   <script src="src/data/exercises-extra.js"></script>
+  <script src="src/data/tutor-kit.js"></script>
   <script src="src/data/generator.js"></script>
+  <script src="src/data/circles.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>
