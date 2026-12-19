@@ -4,7 +4,8 @@
  * - Dùng CommonJS (module.exports) để chạy trực tiếp trên Vercel không cần package.json.
  * - Bảo mật: đọc GEMINI_API_KEY từ Vercel Environment Variables, không lộ ra frontend.
  * - Tiết kiệm token: chỉ gửi tối đa 6 tin nhắn gần nhất, cắt 400 ký tự/tin, maxOutputTokens = 650.
- * - Tự động fallback sang gemini-2.5-flash-lite nếu gemini-2.5-flash tạm hết hạn mức phút (429).
+ * - Tự động thử lần lượt nhiều model (gemini-3.5-flash → flash-lite → *-latest) nếu model ngừng hỗ trợ hoặc hết hạn mức.
+ * - Có thể ép model cụ thể bằng biến môi trường GEMINI_MODEL trên Vercel.
  */
 
 const SYSTEM_PROMPT = [
@@ -71,13 +72,22 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: "Bạn hãy nhập câu hỏi Toán 9 trước nhé!" });
     }
 
-    // Thử model chính gemini-2.5-flash; nếu 429 (quá hạn mức phút) tự động thử gemini-2.5-flash-lite
-    let result = await callGemini("gemini-2.5-flash", apiKey, contents);
-    let usedModel = "gemini-2.5-flash";
+    // Thử lần lượt các model; nếu model ngừng hỗ trợ (404/400) hoặc hết hạn mức (429/503) thì chuyển model kế tiếp
+    const candidates = [
+      process.env.GEMINI_MODEL,
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-flash-latest",
+      "gemini-flash-lite-latest"
+    ].filter(Boolean);
 
-    if (!result.ok && (result.status === 429 || result.status === 503 || result.status === 404)) {
-      result = await callGemini("gemini-2.5-flash-lite", apiKey, contents);
-      usedModel = "gemini-2.5-flash-lite";
+    let result = null;
+    let usedModel = "";
+    for (const model of candidates) {
+      usedModel = model;
+      result = await callGemini(model, apiKey, contents);
+      if (result.ok) break;
+      if (![400, 404, 429, 503].includes(result.status)) break;
     }
 
     if (!result.ok) {
