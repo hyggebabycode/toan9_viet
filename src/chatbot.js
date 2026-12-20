@@ -100,9 +100,29 @@
     el.textContent = `Tiết kiệm token • Còn ${left} lượt AI hôm nay`;
   }
 
-  // Hiển thị an toàn: escape HTML, rồi hỗ trợ **đậm** và xuống dòng
+  // Hiển thị an toàn: escape HTML, chuyển LaTeX đơn giản sang ký tự dễ đọc, rồi hỗ trợ **đậm** và xuống dòng
+  function cleanLatex(text) {
+    return String(text)
+      .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1)/($2)")
+      .replace(/\\Delta/g, "Δ")
+      .replace(/\\neq/g, "≠")
+      .replace(/\\geq|\\ge/g, "≥")
+      .replace(/\\leq|\\le/g, "≤")
+      .replace(/\\sqrt\{([^}]+)\}/g, "√($1)")
+      .replace(/\\cdot/g, "·")
+      .replace(/\\times/g, "×")
+      .replace(/\\pm/g, "±")
+      .replace(/\\Rightarrow/g, "⇒")
+      .replace(/\\Leftrightarrow/g, "⇔")
+      .replace(/x_1/g, "x₁")
+      .replace(/x_2/g, "x₂")
+      .replace(/\^2/g, "²")
+      .replace(/\^3/g, "³")
+      .replace(/\$/g, "");
+  }
+
   function formatText(text) {
-    const escaped = String(text)
+    const escaped = cleanLatex(text)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
