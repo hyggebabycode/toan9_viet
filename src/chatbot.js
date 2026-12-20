@@ -18,12 +18,12 @@
     {
       keys: ["công thức vi-ét", "cong thuc vi-et", "công thức viet", "định lí vi-ét", "dinh li viet", "hệ thức vi-ét"],
       answer:
-        "**Hệ thức Vi-ét:** Cho phương trình ax² + bx + c = 0 (a ≠ 0) có hai nghiệm x₁, x₂ (tức Δ = b² − 4ac ≥ 0), khi đó:\n• S = x₁ + x₂ = −b/a\n• P = x₁·x₂ = c/a\n⚠️ Luôn kiểm tra a ≠ 0 và Δ ≥ 0 TRƯỚC khi viết S, P nhé!"
+        "**Vi-ét (ax² + bx + c = 0, a ≠ 0, Δ ≥ 0):**\n• S = x₁ + x₂ = −b/a\n• P = x₁·x₂ = c/a"
     },
     {
       keys: ["phân biệt tâm", "tâm o và tâm i", "tâm o & i", "nội tiếp và ngoại tiếp", "ngoại tiếp và nội tiếp"],
       answer:
-        "**Phân biệt nhanh:**\n• Tâm **ngoại tiếp O**: giao 3 đường **trung trực**, cách đều 3 **đỉnh** (R = OA = OB = OC). Tam giác nhọn → O ở trong; vuông → O là trung điểm cạnh huyền; tù → O ở ngoài.\n• Tâm **nội tiếp I**: giao 3 đường **phân giác**, cách đều 3 **cạnh** (r). I luôn nằm bên trong tam giác.\nMẹo nhớ: **Ngoại – Trung trực, Nội – Phân giác**."
+        "• **Ngoại tiếp (O):** giao 3 **trung trực**, cách đều 3 **đỉnh** (R).\n• **Nội tiếp (I):** giao 3 **phân giác**, cách đều 3 **cạnh** (r), luôn nằm trong Δ."
     },
     {
       keys: ["tâm nội tiếp", "đường tròn nội tiếp là gì", "duong tron noi tiep"],
@@ -171,6 +171,7 @@
     // Câu hỏi có chứa số liệu cụ thể (đề bài) → để AI giải
     const hasEquation = /\d/.test(q) && /x/.test(q);
     if (hasEquation) return null;
+    if (q === "viet" || q === "vi-et" || q === "vi-ét") return FAQ[0].answer;
     for (const item of FAQ) {
       if (!item.answer) continue;
       if (item.keys.some((k) => q.includes(k))) return item.answer;
