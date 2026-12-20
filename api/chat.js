@@ -3,8 +3,9 @@
  * --------------------------------------------------------------------
  * - Dùng CommonJS (module.exports) để chạy trực tiếp trên Vercel không cần package.json.
  * - Bảo mật: đọc GEMINI_API_KEY từ Vercel Environment Variables, không lộ ra frontend.
- * - Tiết kiệm token: chỉ gửi tối đa 6 tin nhắn gần nhất, cắt 400 ký tự/tin, maxOutputTokens = 650.
- * - Tự động thử lần lượt nhiều model (gemini-3.5-flash → flash-lite → *-latest) nếu model ngừng hỗ trợ hoặc hết hạn mức.
+ * - Tiết kiệm token: chỉ gửi tối đa 6 tin nhắn gần nhất, cắt 400 ký tự/tin, yêu cầu trả lời gọn dưới 180 từ.
+ * - Lọc bỏ phần suy nghĩ nội bộ (part.thought) và đặt maxOutputTokens = 1500 để câu trả lời không bị cắt cụt trên các model thinking.
+ * - Tự động thử lần lượt nhiều model (gemini-3.5-flash-lite → gemini-3.5-flash → *-latest) nếu model ngừng hỗ trợ hoặc hết hạn mức.
  * - Có thể ép model cụ thể bằng biến môi trường GEMINI_MODEL trên Vercel.
  */
 
@@ -12,9 +13,10 @@ const SYSTEM_PROMPT = [
   "Bạn là Gia sư Toán lớp 9 giàu kinh nghiệm luyện thi vào lớp 10 (tên là Gia sư Mầm Đom Đóm).",
   "Chuyên hỗ trợ: Hệ thức Vi-ét (phương trình bậc hai, biểu thức đối xứng, hạ bậc, tham số m) và Đường tròn nội tiếp, ngoại tiếp, tứ giác nội tiếp.",
   "Quy tắc trả lời:",
-  "1. Giải thích ngắn gọn, rõ ràng từng bước bằng tiếng Việt, dùng ký hiệu dễ đọc (x², Δ, √, ≥, ≠, S = −b/a, P = c/a).",
+  "1. Giải thích ngắn gọn, rõ ràng từng bước bằng tiếng Việt (tối đa khoảng 180 từ), dùng ký hiệu dễ đọc (x², Δ, √, ≥, ≠, S = −b/a, P = c/a).",
   "2. Luôn nhắc học sinh kiểm tra điều kiện quan trọng (a ≠ 0, Δ ≥ 0, mẫu khác 0, điều kiện dưới căn).",
-  "3. Nếu câu hỏi không liên quan đến Toán học, nhẹ nhàng hướng học sinh quay lại bài học Toán 9."
+  "3. Trả lời trực tiếp bằng tiếng Việt gửi học sinh; không viết ghi chú nháp, nhãn kế hoạch hay tiếng Anh.",
+  "4. Nếu câu hỏi không liên quan đến Toán học, nhẹ nhàng hướng học sinh quay lại bài học Toán 9."
 ].join(" ");
 
 async function callGemini(model, apiKey, contents) {
@@ -28,7 +30,7 @@ async function callGemini(model, apiKey, contents) {
       },
       contents,
       generationConfig: {
-        maxOutputTokens: 650,
+        maxOutputTokens: 1500,
         temperature: 0.35
       }
     })
@@ -75,10 +77,10 @@ module.exports = async function handler(req, res) {
     // Thử lần lượt các model; nếu model ngừng hỗ trợ (404/400) hoặc hết hạn mức (429/503) thì chuyển model kế tiếp
     const candidates = [
       process.env.GEMINI_MODEL,
-      "gemini-3.5-flash",
       "gemini-3.5-flash-lite",
-      "gemini-flash-latest",
-      "gemini-flash-lite-latest"
+      "gemini-3.5-flash",
+      "gemini-flash-lite-latest",
+      "gemini-flash-latest"
     ].filter(Boolean);
 
     let result = null;
@@ -104,7 +106,8 @@ module.exports = async function handler(req, res) {
 
     const parts = result.data?.candidates?.[0]?.content?.parts || [];
     const reply = parts
-      .map((p) => p.text || "")
+      .filter((p) => !p.thought && typeof p.text === "string" && p.text.trim())
+      .map((p) => p.text.trim())
       .join("\n")
       .trim();
 
